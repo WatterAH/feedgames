@@ -2,7 +2,9 @@ import React from "react";
 import Imagep from "./contents/Image";
 import MatchPost from "./contents/Match";
 import Art from "./contents/Art";
+import Clip from "./contents/Clip";
 import { PostInterface } from "@/interfaces/Post";
+import { POSTS_IMAGES_URL } from "@/constants/server";
 
 interface Props {
   post: PostInterface;
@@ -20,6 +22,9 @@ const Content: React.FC<Props> = ({ post, showText = true }) => {
       {type === "image" && data && <Imagep publicUrl={data.url} />}
       {type === "valorant" && data && <MatchPost stats={data} />}
       {type === "pixelart" && data && <Art {...data} />}
+      {type === "clip" && data && (
+        <Clip {...data} image={data.image && POSTS_IMAGES_URL + data.image} />
+      )}
     </div>
   );
 };

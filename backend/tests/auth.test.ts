@@ -136,6 +136,7 @@ describe("session", () => {
     ["GET", "/val/auth"],
     ["DELETE", `/val/unlink/${owner}`],
     ["GET", "/val/list"],
+    ["GET", "/clips"],
     ["GET", "/bots/test"],
     ["POST", "/bots/post"],
   ];
@@ -644,6 +645,24 @@ describe("clips", () => {
     ];
 
     for (const [link, clip] of links) assert.deepEqual(parseClip(link), clip);
+  });
+
+  it("previews a clip before publishing", async () => {
+    const urls = mockSites({ "medal.tv": oembed });
+    const preview = (link: string) =>
+      call("GET", `/clips?url=${encodeURIComponent(link)}`, ownerToken);
+
+    const found = await preview(medalClip.data.url);
+    assert.deepEqual(found.data, { ...medal, image: thumbnail });
+
+    const missing = await preview("https://youtu.be/y-1");
+    assert.equal(missing.status, 404);
+    assert.equal(urls.length, 2);
+
+    const other = await preview("http://127.0.0.1/admin");
+    const empty = await call("GET", "/clips", ownerToken);
+    assert.deepEqual([other.status, empty.status], [400, 400]);
+    assert.equal(urls.length, 2);
   });
 
   it("saves the clip with its own copy of the thumbnail", async () => {

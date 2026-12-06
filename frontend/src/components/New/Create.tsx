@@ -4,6 +4,7 @@ import TextArea from "./TextArea";
 import MatchInput from "./valorant/MatchInput";
 import ImageInput from "./image/ImageInput";
 import Canvas from "./pixels/Canvas";
+import ClipInput from "./clip/ClipInput";
 import Preview from "./layout/Preview";
 import { toast } from "sonner";
 import { useUser } from "@/context/AuthContext";
@@ -98,6 +99,7 @@ const Create: React.FC<Props> = ({ open, setOpen }) => {
                 <div className="flex gap-x-3">
                   <ImageInput setContent={setContent} />
                   <Canvas setContent={setContent} />
+                  <ClipInput setContent={setContent} />
                   <MatchInput setContent={setContent} />
                 </div>
               </div>

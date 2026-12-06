@@ -64,10 +64,18 @@ class PostRouter {
   }
 
   private serialize(content: ContentObject) {
-    if (content?.type !== "valorant") return JSON.stringify(content);
-
-    const { matchId } = content.data;
-    return JSON.stringify({ type: "valorant", data: { matchId } });
+    switch (content?.type) {
+      case "valorant": {
+        const { matchId } = content.data;
+        return JSON.stringify({ type: "valorant", data: { matchId } });
+      }
+      case "clip": {
+        const { url } = content.data;
+        return JSON.stringify({ type: "clip", data: { url } });
+      }
+      default:
+        return JSON.stringify(content);
+    }
   }
 }
 

@@ -1,6 +1,7 @@
 import express from "express";
 import userRouter from "../routers/userRouter";
 import postRouter from "../routers/postRouter";
+import clipRouter from "../routers/clipRouter";
 import interactionRouter from "../routers/socialRouter";
 import valorantRouter from "../routers/valorant.router";
 import searchRouter from "../routers/searchRouter";
@@ -19,6 +20,7 @@ app.use(searchRouter);
 app.use(valorantRouter);
 app.use("/users", userRouter);
 app.use("/posts", postRouter);
+app.use("/clips", clipRouter);
 app.use("/parties", inboxRouter);
 app.use("/messages", messageRouter);
 app.use("/alerts", alertRouter);

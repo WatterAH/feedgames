@@ -3,6 +3,7 @@ import ImagePreview from "../image/ImagePreview";
 import MatchPost from "@/components/Post/contents/Match";
 import { X } from "lucide-react";
 import Art from "@/components/Post/contents/Art";
+import Clip from "@/components/Post/contents/Clip";
 import { ContentObject } from "@/interfaces/Post";
 
 interface Props {
@@ -16,6 +17,7 @@ const Preview: React.FC<Props> = ({ content, setContent }) => {
     if (content.type == "image") return <ImagePreview image={content.data} />;
     if (content.type == "valorant") return <MatchPost stats={content.data} />;
     if (content.type == "pixelart") return <Art {...content.data} />;
+    if (content.type === "clip") return <Clip {...content.data} />;
   };
 
   return (

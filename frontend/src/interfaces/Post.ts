@@ -1,3 +1,4 @@
+import { Clip, ClipLink } from "./Clip";
 import { defaultUser, User } from "./User";
 import { Match, MatchShowCase } from "./Valorant";
 
@@ -52,6 +53,7 @@ export interface PostInterface {
     | { type: "image"; data: { url: string } }
     | { type: "valorant"; data: MatchShowCase }
     | { type: "pixelart"; data: { gridSize: number; cells: string } }
+    | { type: "clip"; data: Clip }
     | { type: "textonly"; data: null };
 }
 
@@ -59,6 +61,7 @@ export type ContentInterface =
   | { type: "image"; data: File }
   | { type: "valorant"; data: Match }
   | { type: "pixelart"; data: PixelArtProps }
+  | { type: "clip"; data: ClipLink }
   | { type: "textonly"; data: null };
 
 export type ContentObject = ContentInterface | null;
