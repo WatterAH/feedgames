@@ -41,7 +41,7 @@ const ValMatch: React.FC<Props> = ({ match, onSelect }) => {
             </span>
           </div>
         </span>
-        <div className="relative w-full h-16 rounded-t-lg overflow-hidden">
+        <div className="relative w-full h-16 rounded-t-lg overflow-hidden bg-(--loader)">
           {map?.mapIcon && (
             <Image
               src={map.mapIcon}

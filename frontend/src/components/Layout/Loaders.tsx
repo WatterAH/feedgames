@@ -88,6 +88,36 @@ export const PartiesLoader = () => {
   );
 };
 
+const MatchLoader = () => {
+  return (
+    <div className="flex flex-col border border-(--border) rounded-lg shadow-sm max-w-xs w-full mx-auto">
+      <div className="flex items-center gap-x-3 h-16 px-3 rounded-t-lg bg-(--hover)">
+        <Loader h="h-10" w="w-10" />
+        <div className="flex flex-col gap-y-2">
+          <Loader h="h-2" w="w-16" />
+          <Loader h="h-2" w="w-32" />
+        </div>
+      </div>
+      <div className="flex items-center justify-between h-8 px-3">
+        <Loader h="h-2" w="w-12" />
+        <Loader h="h-2" w="w-12" />
+        <Loader h="h-2" w="w-12" />
+        <Loader h="h-5" w="w-5" />
+      </div>
+    </div>
+  );
+};
+
+export const MatchesLoader = ({ count }: { count: number }) => {
+  return (
+    <div className="flex flex-col gap-y-2">
+      {Array.from({ length: count }).map((_, index) => (
+        <MatchLoader key={index} />
+      ))}
+    </div>
+  );
+};
+
 export const ProfileLoader = () => {
   return (
     <div className="flex flex-col">

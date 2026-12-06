@@ -1,7 +1,7 @@
 import React from "react";
 import ValMatch from "./ValMatch";
 import Empty from "@/components/Layout/Empty";
-import Loader from "@/components/ui/Loader";
+import { MatchesLoader } from "@/components/Layout/Loaders";
 import { Match } from "@/interfaces/Valorant";
 
 interface Props {
@@ -12,13 +12,7 @@ interface Props {
 }
 
 const MatchList: React.FC<Props> = ({ matches, loading, error, onSelect }) => {
-  if (loading) {
-    return (
-      <div className="py-6">
-        <Loader size="large" color="dark" />
-      </div>
-    );
-  }
+  if (loading) return <MatchesLoader count={5} />;
 
   if (error) {
     return <Empty text="Riot no nos pasó tus partidas. Intenta en un rato." />;

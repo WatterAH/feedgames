@@ -8,8 +8,10 @@ interface Props {
 }
 
 const Theme: React.FC<Props> = ({ image, video }) => {
+  const [loaded, setLoaded] = useState(false);
   const [playing, setPlaying] = useState(false);
 
+  const handleLoad = () => setLoaded(true);
   const handlePlaying = () => setPlaying(true);
 
   return (
@@ -20,7 +22,11 @@ const Theme: React.FC<Props> = ({ image, video }) => {
         src={image}
         alt=""
         sizes="(max-width: 672px) 100vw, 672px"
-        className="object-cover blur-[1px]"
+        onLoad={handleLoad}
+        className={cn(
+          "object-cover blur-[1px] transition-opacity duration-500",
+          loaded ? "opacity-100" : "opacity-0",
+        )}
       />
       <video
         autoPlay

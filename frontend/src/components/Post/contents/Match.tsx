@@ -45,7 +45,7 @@ const MatchPost: React.FC<Props> = ({ stats }) => {
             </span>
           </div>
         </span>
-        <div className="relative w-full h-28 overflow-hidden">
+        <div className="relative w-full h-28 rounded-t-xl overflow-hidden bg-(--loader)">
           {map?.mapIcon && (
             <Image
               alt={map.mapName}
