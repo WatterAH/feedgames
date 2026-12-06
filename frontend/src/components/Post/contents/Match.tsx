@@ -12,16 +12,15 @@ import {
   Sword,
   Swords,
 } from "lucide-react";
-import { getAgent } from "@/constants/agentnames";
-import { getMap } from "@/constants/mapnames";
+import { useAgent, useMap } from "@/context/ValorantContext";
 import { getKDAStats } from "@/lib/valorant";
 
 interface Props {
   stats: MatchShowCase;
 }
 const MatchPost: React.FC<Props> = ({ stats }) => {
-  const agent = getAgent(stats.characterId);
-  const map = getMap(stats.mapId);
+  const agent = useAgent(stats.characterId);
+  const map = useMap(stats.mapId);
   const kda = getKDAStats(stats.playerStats);
 
   return (

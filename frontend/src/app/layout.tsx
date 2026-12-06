@@ -3,6 +3,7 @@ import Providers from "./providers";
 import type { Metadata } from "next";
 import "react-photo-view/dist/react-photo-view.css";
 import { Pacifico, Raleway, Montserrat, Inter } from "next/font/google";
+import { getValorantAssets } from "@/lib/assets";
 
 export const metadata: Metadata = {
   title: "Feedgames",
@@ -60,18 +61,20 @@ const montserrat = Montserrat({
   variable: "--font-montserrat",
 });
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const assets = await getValorantAssets();
+
   return (
     <html lang="en" className="" translate="no">
       <body
         id="body"
         className={`${pacifico.variable} ${raleway.variable} ${montserrat.variable} ${inter.variable} antialiased duration-500 bg-(--(--foreground)) md:bg-(--background)`}
       >
-        <Providers>{children}</Providers>
+        <Providers assets={assets}>{children}</Providers>
       </body>
     </html>
   );

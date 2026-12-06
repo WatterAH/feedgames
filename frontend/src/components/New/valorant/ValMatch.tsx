@@ -1,8 +1,7 @@
 import Image from "next/image";
 import { Match, MatchShowCase } from "@/interfaces/Valorant";
 import { getQueueId, valMatchStats } from "@/lib/valorant";
-import { getMap } from "@/constants/mapnames";
-import { getAgent } from "@/constants/agentnames";
+import { useAgent, useMap } from "@/context/ValorantContext";
 import { ChevronRight, Crosshair, Star, Swords } from "lucide-react";
 
 interface Props {
@@ -12,8 +11,8 @@ interface Props {
 
 const ValMatch: React.FC<Props> = ({ match, setVal }) => {
   const { preview } = match;
-  const map = getMap(preview.mapId);
-  const agent = getAgent(preview.characterId);
+  const map = useMap(preview.mapId);
+  const agent = useAgent(preview.characterId);
 
   const handleClick = () => {
     const stats = valMatchStats(match);

@@ -1,8 +1,6 @@
-type MapDictionary = {
-  [key: string]: { mapName: string; mapIcon: string };
-};
+import { ValorantMap } from "@/interfaces/Valorant";
 
-const mapDictionary: MapDictionary = {
+export const defaultMaps: Record<string, ValorantMap> = {
   "/Game/Maps/Ascent/Ascent": {
     mapName: "Ascent",
     mapIcon:
@@ -64,9 +62,3 @@ const mapDictionary: MapDictionary = {
       "https://media.valorant-api.com/maps/1c18ab1f-420d-0d8b-71d0-77ad3c439115/listviewicon.png",
   },
 };
-
-type MapUrl = keyof typeof mapDictionary;
-
-export function getMap(url: MapUrl) {
-  return mapDictionary[url];
-}

@@ -90,3 +90,18 @@ export interface MatchShowCase {
   hsPercentage: string;
   economyRatio: number;
 }
+
+export interface ValorantMap {
+  mapName: string;
+  mapIcon: string | null;
+}
+
+export interface ValorantAgent {
+  agentName: string;
+  agentImg: string | null;
+}
+
+export interface ValorantAssets {
+  maps: Record<string, ValorantMap>;
+  agents: Record<string, ValorantAgent>;
+}

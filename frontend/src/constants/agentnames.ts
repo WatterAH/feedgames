@@ -1,8 +1,6 @@
-type AgentsDictionary = {
-  [key: string]: { agentName: string; agentImg: string };
-};
+import { ValorantAgent } from "@/interfaces/Valorant";
 
-const agentsDictionary: AgentsDictionary = {
+export const defaultAgents: Record<string, ValorantAgent> = {
   "e370fa57-4757-3604-3648-499e1f642d3f": {
     agentName: "Gekko",
     agentImg:
@@ -144,14 +142,3 @@ const agentsDictionary: AgentsDictionary = {
       "https://media.valorant-api.com/agents/df1cb487-4902-002e-5c17-d28e83e78588/displayicon.png",
   },
 };
-
-type AgentUrl = keyof typeof agentsDictionary;
-
-export function getAgent(uuid: AgentUrl):
-  | {
-      agentName: string;
-      agentImg: string;
-    }
-  | undefined {
-  return agentsDictionary[uuid];
-}

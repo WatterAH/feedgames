@@ -7,12 +7,19 @@ import { Provider } from "react-redux";
 import { UserProvider } from "@/context/AuthContext";
 import { ThemeProvider } from "@/context/ThemeProvider";
 import { SocketProvider } from "@/context/SocketContext";
+import { ValorantProvider } from "@/context/ValorantContext";
 import { CookiesProvider } from "react-cookie";
 import { ScrollRestoration } from "@/context/ScrollRestoration";
 import { AuthReminderProvider } from "@/context/AuthReminderProvider";
 import { TooltipProvider } from "@/components/ui/Tooltip";
+import { ValorantAssets } from "@/interfaces/Valorant";
 
-export default function Providers({ children }: { children: React.ReactNode }) {
+interface Props {
+  assets: ValorantAssets;
+  children: React.ReactNode;
+}
+
+export default function Providers({ assets, children }: Props) {
   return (
     <ThemeProvider>
       <UserProvider>
@@ -20,16 +27,18 @@ export default function Providers({ children }: { children: React.ReactNode }) {
           <Provider store={store}>
             <SocketProvider>
               <ScrollRestoration />
-              <AuthReminderProvider>
-                <AppProgressProvider
-                  height="4px"
-                  options={{ showSpinner: false }}
-                  shallowRouting
-                  color="var(--placeholder)"
-                >
-                  <TooltipProvider>{children}</TooltipProvider>
-                </AppProgressProvider>
-              </AuthReminderProvider>
+              <ValorantProvider assets={assets}>
+                <AuthReminderProvider>
+                  <AppProgressProvider
+                    height="4px"
+                    options={{ showSpinner: false }}
+                    shallowRouting
+                    color="var(--placeholder)"
+                  >
+                    <TooltipProvider>{children}</TooltipProvider>
+                  </AppProgressProvider>
+                </AuthReminderProvider>
+              </ValorantProvider>
               <Toaster richColors position="top-center" />
             </SocketProvider>
           </Provider>
