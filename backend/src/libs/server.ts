@@ -1,6 +1,5 @@
 import shortUUID from "short-uuid";
 import { PostInterface } from "../interfaces/Post";
-import { Match, PlayerInGame } from "../interfaces/Valorant";
 import { User } from "../interfaces/User";
 import { Alert } from "../interfaces/Alert";
 
@@ -11,6 +10,7 @@ export const processPost = (post: PostInterface, userId: string) => {
   const { followers, id: userIdInPost, ...userRest } = user;
 
   const userIdParsed = translator.fromUUID(user_id);
+  const contents = Array.isArray(content) ? content : [content];
 
   return {
     id: translator.fromUUID(id),
@@ -21,37 +21,12 @@ export const processPost = (post: PostInterface, userId: string) => {
       ...userRest,
     },
     responsed: responsed[0].count,
-    content: Array.isArray(content)
-      ? {
-          type: content[0].type,
-          data: content[0].data,
-        }
-      : content,
+    content: contents[0] ?? { type: "textonly", data: null },
     liked: liked.length,
     isLiked: liked.some((like: any) => like.id_user == userId),
     saved: saved.length,
     isSaved: saved.some((save: any) => save.id_user == userId),
     ...rest,
-  };
-};
-
-export const processMatch = (match: Match) => {
-  const { matchInfo, player, teams, roundResults } = match;
-  const { queueId, mapId } = matchInfo;
-  const { characterId, teamId, stats } = player as PlayerInGame;
-  const myTeam = teams.find((team) => team.teamId == teamId);
-  const enemyTeam = teams.find((team) => team.teamId !== teamId);
-
-  return {
-    preview: {
-      kda: `${stats.kills}/${stats.deaths}/${stats.assists}`,
-      characterId,
-      mapId,
-      results: `${myTeam?.roundsWon}-${enemyTeam?.roundsWon}`,
-      queueId,
-      score: (stats.score / roundResults.length).toFixed(0),
-    },
-    match,
   };
 };
 

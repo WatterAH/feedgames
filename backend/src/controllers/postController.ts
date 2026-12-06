@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import shortUUID from "short-uuid";
 import postService from "../service/postService";
 import { sendError, sendSuccess } from "../libs/responseHandler";
+import { buildContent } from "../libs/content";
 import { processPost } from "../libs/server";
 import files from "../libs/files";
 import alertService from "../service/alertService";
@@ -94,17 +95,15 @@ class PostController {
 
   async createPost(req: Request, res: Response) {
     try {
-      let { text, parentId, content } = req.body;
+      let { text, parentId, content: rawContent } = req.body;
       const image = req.file;
       const user_id: string = res.locals.userId;
 
       parentId = parentId ? translator.toUUID(parentId) : null;
-      content = JSON.parse(content);
+      rawContent = JSON.parse(rawContent);
 
-      const imageUrl = await files.uploadPostImage(image);
-
-      if (imageUrl) content = { type: "image", data: { url: imageUrl } };
-      if (!content) content = { type: "textonly", data: null };
+      const content = await buildContent(rawContent, image, user_id);
+      if (!content) return sendError(res, "No pudimos cargar tu partida", 502);
 
       const data = { user_id, text, parentId };
       const post = await postService.create(data);
@@ -127,7 +126,7 @@ class PostController {
       }
 
       if (await postService.content(post.data.id, content)) {
-        post.data.content = content;
+        post.data.content = [content];
         const result = processPost(post.data, "");
         return sendSuccess(res, result);
       }
@@ -175,7 +174,7 @@ class PostController {
       const isOwner = query.data.user_id === userId;
       if (!isOwner) return sendError(res, "Este post no es tuyo", 403);
 
-      if (query.data.content[0].type == "image") {
+      if (query.data.content[0]?.type === "image") {
         await files.deleteFile(query.data.content[0].data.url, "images");
       }
 

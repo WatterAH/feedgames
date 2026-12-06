@@ -70,22 +70,34 @@ class ValController {
     }
   }
 
-  async list(req: Request, res: Response) {
+  async list(_req: Request, res: Response) {
     try {
-      const puuid = req.params.puuid as string;
-      const valClient = new ValService();
-      const matchesIds = await valClient.list(puuid);
+      const userId: string = res.locals.userId;
 
-      if (matchesIds.length == 0) {
-        return sendError(res, "No hay partidos", 404);
+      const query = await userService.find(userId, "id");
+      if (query.error) return sendError(res, query.error.message, 400);
+      if (!query.data) return sendError(res, "Not found", 404);
+
+      const puuid = query.data.riotId?.puuid;
+      if (!puuid) return sendError(res, "Vincula tu cuenta de Riot", 400);
+
+      const valClient = new ValService();
+      const region = await valClient.region(puuid);
+
+      const matchesIds = await valClient.list(puuid, region);
+      if (!matchesIds) return sendError(res, "Riot no respondió", 502);
+
+      const promises = matchesIds.map((matchId) =>
+        valClient.find(matchId, puuid, region),
+      );
+      const list = await Promise.all(promises);
+      const matches = list.filter((match) => match !== null);
+
+      if (matchesIds.length > 0 && matches.length === 0) {
+        return sendError(res, "Riot no respondió", 502);
       }
 
-      const promises = matchesIds.map((match) =>
-        valClient.find(match.matchId, puuid),
-      );
-
-      const list = await Promise.all(promises);
-      return sendSuccess(res, list);
+      return sendSuccess(res, matches);
     } catch (error: any) {
       return sendError(res, error.message, 500);
     }

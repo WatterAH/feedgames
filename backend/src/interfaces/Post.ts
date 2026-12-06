@@ -2,6 +2,11 @@ import { User } from "./User";
 
 export type ContentTypes = "image" | "valorant" | "pixelart" | "textonly";
 
+export interface PostContent {
+  type: ContentTypes;
+  data: any;
+}
+
 export interface Likes {
   id_user: string;
 }
@@ -19,7 +24,7 @@ export interface PostInterface {
   id: string;
   created_at: string;
   text: string;
-  content: { type: ContentTypes; data: any }[];
+  content: PostContent[];
   tags: string[];
   order: string;
   user: User;

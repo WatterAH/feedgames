@@ -1,5 +1,5 @@
 import { supabase } from "../middlewares/connection";
-import { PostInterface } from "../interfaces/Post";
+import { PostContent, PostInterface } from "../interfaces/Post";
 import { PostgrestError } from "@supabase/supabase-js";
 
 class PostService {
@@ -130,14 +130,13 @@ class PostService {
     return { data, error };
   }
 
-  async content(parent: string, content: any) {
-    const { error } = await supabase.from("content").insert([
-      {
-        parent,
-        ...content,
-      },
-    ]);
-    return error ? false : true;
+  async content(parent: string, content: PostContent) {
+    const { type, data } = content;
+    const { error } = await supabase
+      .from("content")
+      .insert([{ parent, type, data }]);
+
+    return !error;
   }
 
   async update(id: string, post: Partial<PostInterface>) {

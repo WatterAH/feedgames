@@ -118,7 +118,7 @@ describe("session", () => {
     ["DELETE", "/social/unFollow"],
     ["GET", "/val/auth"],
     ["DELETE", `/val/unlink/${owner}`],
-    ["GET", "/val/list/puuid"],
+    ["GET", "/val/list"],
     ["GET", "/bots/test"],
     ["POST", "/bots/post"],
   ];
@@ -391,6 +391,203 @@ describe("riot", () => {
 
     const session = await validateToken(res.data.token);
     assert.equal(session.id, stranger);
+  });
+});
+
+describe("matches", () => {
+  const riotId = { puuid: "me", gameName: "Sam", tagLine: "MX" };
+
+  const rounds = [1, 2].map((roundNum) => ({
+    roundNum,
+    playerStats: [
+      {
+        puuid: "me",
+        damage: [{ damage: 150, headshots: 1, bodyshots: 2, legshots: 1 }],
+        economy: { spent: 2000 },
+      },
+      { puuid: "enemy", damage: [], economy: { spent: 4000 } },
+    ],
+  }));
+
+  const match = (matchId: string, players = ["me", "enemy"]) => ({
+    matchInfo: { matchId, queueId: "competitive", mapId: "ascent" },
+    players: players.map((puuid, i) => ({
+      puuid,
+      teamId: i === 0 ? "Blue" : "Red",
+      characterId: "jett",
+      stats: { score: 500, kills: 4, deaths: 0, assists: 1 },
+    })),
+    teams: [
+      { teamId: "Blue", won: true, roundsWon: 2 },
+      { teamId: "Red", won: false, roundsWon: 0 },
+    ],
+    roundResults: rounds,
+  });
+
+  const stats = {
+    matchId: "m1",
+    mapId: "ascent",
+    characterId: "jett",
+    queueId: "Competitivo",
+    results: "2-0",
+    playerStats: { score: 500, kills: 4, deaths: 0, assists: 1 },
+    kda: 5,
+    scorePerRound: "250",
+    killsPerRound: 2,
+    damagePerRound: 150,
+    hsPercentage: "25",
+    economyRatio: 1,
+  };
+
+  const mockRiot = (responses: Record<string, any>) => {
+    const urls: string[] = [];
+    const realFetch = globalThis.fetch;
+
+    mock.method(globalThis, "fetch", async (input: any, init: any) => {
+      const path = String(input);
+      if (!path.includes("riotgames.com")) return realFetch(input, init);
+
+      urls.push(path);
+      const key = path.split("/").pop()!;
+      const isShard = path.includes("active-shards");
+      const data = isShard ? responses.shard : responses[key];
+      return new Response(JSON.stringify(data), { status: data ? 200 : 429 });
+    });
+
+    return urls;
+  };
+
+  const share = (content: any, token: string) => {
+    const body = new FormData();
+    body.append("text", "gg");
+    body.append("content", JSON.stringify(content));
+
+    return call("POST", "/posts", token, body);
+  };
+
+  const mockPosts = () => {
+    const create = mock.method(postService, "create", ok({ ...post }));
+    const content = mock.method(postService, "content", async () => true);
+
+    return { create, content };
+  };
+
+  it("lists the session user's matches and skips the ones that fail", async () => {
+    mock.method(userService, "find", ok({ ...user, riotId }));
+    const history = [
+      { matchId: "m1", queueId: "competitive" },
+      { matchId: "m2", queueId: "unrated" },
+      { matchId: "m3", queueId: "deathmatch" },
+    ];
+    const urls = mockRiot({
+      shard: { activeShard: "latam" },
+      me: { history },
+      m1: match("m1"),
+    });
+
+    const res = await call("GET", "/val/list", ownerToken);
+    assert.equal(res.status, 200);
+    assert.deepEqual(res.data, [stats]);
+
+    const matchUrls = urls.filter((path) => path.includes("/val/match/"));
+    assert.equal(matchUrls.length, 3);
+    assert.ok(matchUrls.every((path) => path.startsWith("https://latam.")));
+  });
+
+  it("tells an empty history apart from a Riot failure", async () => {
+    mock.method(userService, "find", ok({ ...user, riotId }));
+
+    const urls = mockRiot({ me: { history: [] } });
+    const empty = await call("GET", "/val/list", ownerToken);
+    assert.deepEqual([empty.status, empty.data], [200, []]);
+    assert.ok(urls[1].startsWith("https://na."));
+
+    mock.restoreAll();
+    mock.method(userService, "find", ok({ ...user, riotId }));
+    mockRiot({});
+    const failed = await call("GET", "/val/list", ownerToken);
+    assert.equal(failed.status, 502);
+  });
+
+  it("asks to link Riot before listing", async () => {
+    mock.method(userService, "find", ok({ ...user, riotId: null }));
+    const urls = mockRiot({});
+
+    const res = await call("GET", "/val/list", ownerToken);
+    assert.equal(res.status, 400);
+    assert.equal(urls.length, 0);
+  });
+
+  it("builds the stats from Riot and ignores the ones sent", async () => {
+    const find = mock.method(userService, "find", ok({ ...user, riotId }));
+    const { content } = mockPosts();
+    mockRiot({ m1: match("m1") });
+
+    const data = { matchId: "m1", kda: 99, playerStats: { kills: 50 } };
+    const fake = { type: "valorant", data, parent: strangerId };
+    const res = await share(fake, ownerToken);
+    assert.equal(res.status, 200);
+    assert.deepEqual(res.data.content, { type: "valorant", data: stats });
+
+    assert.equal(find.mock.calls[0].arguments[0], ownerId);
+    assert.deepEqual(content.mock.calls[0].arguments, [
+      resourceId,
+      { type: "valorant", data: stats },
+    ]);
+  });
+
+  it("does not publish matches the user did not play", async () => {
+    mock.method(userService, "find", ok({ ...user, riotId }));
+    const { create } = mockPosts();
+    mockRiot({ m1: match("m1", ["other", "enemy"]) });
+
+    const foreign = { type: "valorant", data: { matchId: "m1" } };
+    const missing = { type: "valorant", data: { matchId: "m2" } };
+    for (const content of [foreign, missing]) {
+      const res = await share(content, ownerToken);
+      assert.equal(res.status, 502);
+    }
+    assert.equal(create.mock.callCount(), 0);
+  });
+
+  it("rejects broken content before saving", async () => {
+    const { create } = mockPosts();
+    const urls = mockRiot({});
+
+    const broken = [
+      { type: "valorant", data: null },
+      { type: "valorant", data: { matchId: "../../riot" } },
+      { type: "pixelart", data: null },
+      { type: "pixelart", data: { gridSize: 10, cells: "A" } },
+      { type: "pixelart", data: { gridSize: 999, cells: "" } },
+    ];
+    for (const content of broken) {
+      const res = await share(content, ownerToken);
+      assert.equal(res.status, 400);
+    }
+    assert.equal(create.mock.callCount(), 0);
+    assert.equal(urls.length, 0);
+  });
+
+  it("keeps valid pixel art and drops extra fields", async () => {
+    const { content } = mockPosts();
+
+    const data = { gridSize: 2, cells: "AB01" };
+    const art = { type: "pixelart", data, parent: strangerId };
+    const res = await share(art, ownerToken);
+    assert.equal(res.status, 200);
+    assert.deepEqual(content.mock.calls[0].arguments, [
+      resourceId,
+      { type: "pixelart", data },
+    ]);
+  });
+
+  it("serves the feed when a post has no content", async () => {
+    mock.method(postService, "list", ok([{ ...post, content: [] }]));
+
+    const res = await call("GET", "/posts/list/feed?page=0&limit=10");
+    assert.equal(res.status, 200);
+    assert.deepEqual(res.data[0].content, { type: "textonly", data: null });
   });
 });
 

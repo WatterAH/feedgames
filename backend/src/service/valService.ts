@@ -1,5 +1,7 @@
-import { filterMatch } from "../libs/arrays";
-import { processMatch } from "../libs/server";
+import { isShareable, processMatch } from "../libs/valorant";
+import { MatchShowCase, Region } from "../interfaces/Valorant";
+
+const regions: Region[] = ["ap", "br", "eu", "kr", "latam", "na"];
 
 class ValService {
   private readonly clientID = process.env.RSO_CLIENT_ID!;
@@ -7,7 +9,7 @@ class ValService {
   private readonly apiKey = process.env.RIOT_API_KEY!;
   private readonly rsoUrl = "https://auth.riotgames.com";
   private readonly americasUrl = "https://americas.api.riotgames.com";
-  private readonly naUrl = "https://na.api.riotgames.com";
+  private readonly defaultRegion = "na" as const;
 
   auth(state: string): string {
     const redirectUri = `${process.env.SERVER_URL}/oauth2-callback`;
@@ -68,31 +70,28 @@ class ValService {
     }
   }
 
-  async list(puuid: string): Promise<any[]> {
+  async region(puuid: string): Promise<Region> {
     try {
-      const url = `${this.naUrl}/val/match/v1/matchlists/by-puuid/${puuid}`;
+      const url = `${this.americasUrl}/riot/account/v1/active-shards/by-game/val/by-puuid/${puuid}`;
       const res = await fetch(url, {
         headers: {
           "X-Riot-Token": this.apiKey,
         },
       });
 
-      if (!res.ok) return [];
+      if (!res.ok) return this.defaultRegion;
 
-      const data = await res.json();
-      return data.history
-        .filter((match: any) =>
-          ["competitive", "unrated", "swiftplay"].includes(match.queueId),
-        )
-        .slice(0, 20);
+      const { activeShard } = await res.json();
+      const region = regions.find((region) => region === activeShard);
+      return region ?? this.defaultRegion;
     } catch (error) {
-      return [];
+      return this.defaultRegion;
     }
   }
 
-  async find(uuid: string, puuid: string): Promise<any | null> {
+  async list(puuid: string, region: Region): Promise<string[] | null> {
     try {
-      const url = `${this.naUrl}/val/match/v1/matches/${uuid}`;
+      const url = `${this.regionUrl(region)}/val/match/v1/matchlists/by-puuid/${puuid}`;
       const res = await fetch(url, {
         headers: {
           "X-Riot-Token": this.apiKey,
@@ -102,11 +101,39 @@ class ValService {
       if (!res.ok) return null;
 
       const data = await res.json();
-      const filtered: any = filterMatch(data, puuid);
-      return processMatch(filtered);
+      return data.history
+        .filter((match: any) => isShareable(match.queueId))
+        .slice(0, 20)
+        .map((match: any) => match.matchId);
     } catch (error) {
       return null;
     }
+  }
+
+  async find(
+    matchId: string,
+    puuid: string,
+    region: Region,
+  ): Promise<MatchShowCase | null> {
+    try {
+      const url = `${this.regionUrl(region)}/val/match/v1/matches/${matchId}`;
+      const res = await fetch(url, {
+        headers: {
+          "X-Riot-Token": this.apiKey,
+        },
+      });
+
+      if (!res.ok) return null;
+
+      const data = await res.json();
+      return processMatch(data, puuid);
+    } catch (error) {
+      return null;
+    }
+  }
+
+  private regionUrl(region: Region) {
+    return `https://${region}.api.riotgames.com`;
   }
 }
 

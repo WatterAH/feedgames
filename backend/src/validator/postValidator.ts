@@ -1,6 +1,19 @@
 import { NextFunction, Request, Response } from "express";
 import { sendError } from "../libs/responseHandler";
 
+const isArt = (data: any) => {
+  const { gridSize, cells } = data ?? {};
+  if (!Number.isInteger(gridSize) || gridSize < 2 || gridSize > 28)
+    return false;
+
+  return typeof cells === "string" && cells.length === gridSize * gridSize;
+};
+
+const isMatch = (data: any) => {
+  const { matchId } = data ?? {};
+  return typeof matchId === "string" && /^[\w-]+$/.test(matchId);
+};
+
 class PostValidator {
   post(req: Request, res: Response, next: NextFunction) {
     let { text, content } = req.body;
@@ -23,6 +36,14 @@ class PostValidator {
 
     if (content?.type === "image" && !image) {
       return sendError(res, "Falta la imagen de tu post!", 400);
+    }
+
+    if (content?.type === "valorant" && !isMatch(content.data)) {
+      return sendError(res, "Elige una partida válida!", 400);
+    }
+
+    if (content?.type === "pixelart" && !isArt(content.data)) {
+      return sendError(res, "Tu dibujo no es válido!", 400);
     }
 
     if (image) {

@@ -29,12 +29,7 @@ export interface Player {
 }
 
 export type queueId =
-  | "ggteam"
-  | "competitive"
-  | "unrated"
-  | "swiftplay"
-  | "spikerush"
-  | "";
+  "ggteam" | "competitive" | "unrated" | "swiftplay" | "spikerush" | "";
 
 export interface PlayerInGame {
   puuid: string;
@@ -57,8 +52,24 @@ export interface Match {
   players: PlayerInGame[];
   teams: [
     { teamId: "Blue" | "Red"; won: boolean; roundsWon: number },
-    { teamId: "Blue" | "Red"; won: boolean; roundsWon: number }
+    { teamId: "Blue" | "Red"; won: boolean; roundsWon: number },
   ];
-  player: PlayerInGame;
   roundResults: Round[];
+}
+
+export type Region = "ap" | "br" | "eu" | "kr" | "latam" | "na";
+
+export interface MatchShowCase {
+  matchId: string;
+  results: string;
+  mapId: string;
+  queueId: "Competitivo" | "Normal" | "Swiftplay";
+  characterId: string;
+  playerStats: Pick<Stats, "score" | "kills" | "deaths" | "assists">;
+  kda: number;
+  killsPerRound: number;
+  scorePerRound: string;
+  damagePerRound: number;
+  hsPercentage: string;
+  economyRatio: number;
 }
