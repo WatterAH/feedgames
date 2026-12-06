@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import AutoHeight from "@/components/ui/AutoHeight";
 import Input from "@/components/ui/Input";
 import { toast } from "sonner";
 import { ChartBarBig, Check, Plus, X } from "lucide-react";
@@ -86,60 +87,65 @@ const PollInput: React.FC<Props> = ({ setContent }) => {
               </button>
             </div>
           </DialogHeader>
-          <div className="flex flex-col gap-y-2 p-5">
-            {texts.map((text, i) => (
-              <div key={i} className="flex items-center gap-x-1">
-                <Input
-                  value={text}
-                  onChange={(e) => handleChange(i, e.target.value)}
-                  autoFocus={i > 1}
-                  maxLength={40}
-                  aria-label={`Opción ${i + 1}`}
-                  placeholder={`Opción ${i + 1}`}
-                />
-                {texts.length > 2 && (
-                  <button
-                    type="button"
-                    aria-label={`Quitar opción ${i + 1}`}
-                    onClick={() => handleRemove(i)}
-                    className="rounded-full hover:bg-(--hover) p-2 text-(--placeholder) transition-all duration-500"
-                  >
-                    <X size={18} />
-                  </button>
-                )}
-              </div>
-            ))}
-            {texts.length < 4 && (
-              <button
-                type="button"
-                onClick={handleAdd}
-                className="flex items-center gap-x-2 self-start px-3 py-2 rounded-2xl hover:bg-(--hover) text-sm text-(--text) active:scale-90 transition-all duration-500"
-              >
-                <Plus size={18} />
-                Agregar opción
-              </button>
-            )}
-            <div className="flex items-center gap-x-2 pt-2">
-              <p className="px-3 text-xs text-(--placeholder)">Dura</p>
-              {durations.map((duration) => (
-                <button
-                  key={duration}
-                  type="button"
-                  aria-pressed={days === duration}
-                  onClick={() => setDays(duration)}
-                  className={cn(
-                    "flex-1 py-2 rounded-2xl border border-(--border) text-sm text-(--placeholder) active:scale-90 transition-transform duration-200",
-                    days === duration && "border-(--text) text-(--text)",
-                  )}
+          <AutoHeight>
+            <div className="flex flex-col gap-y-2 p-5">
+              {texts.map((text, i) => (
+                <div
+                  key={i}
+                  className="flex items-center gap-x-1 animate-in fade-in-0 duration-500"
                 >
-                  {pollDays[duration]}
-                </button>
+                  <Input
+                    value={text}
+                    onChange={(e) => handleChange(i, e.target.value)}
+                    autoFocus={i > 1}
+                    maxLength={40}
+                    aria-label={`Opción ${i + 1}`}
+                    placeholder={`Opción ${i + 1}`}
+                  />
+                  {texts.length > 2 && (
+                    <button
+                      type="button"
+                      aria-label={`Quitar opción ${i + 1}`}
+                      onClick={() => handleRemove(i)}
+                      className="rounded-full hover:bg-(--hover) p-2 text-(--placeholder) transition-all duration-500"
+                    >
+                      <X size={18} />
+                    </button>
+                  )}
+                </div>
               ))}
+              {texts.length < 4 && (
+                <button
+                  type="button"
+                  onClick={handleAdd}
+                  className="flex items-center gap-x-2 self-start px-3 py-2 rounded-2xl hover:bg-(--hover) text-sm text-(--text) active:scale-90 transition-all duration-500"
+                >
+                  <Plus size={18} />
+                  Agregar opción
+                </button>
+              )}
+              <div className="flex items-center gap-x-2 pt-2">
+                <p className="px-3 text-xs text-(--placeholder)">Dura</p>
+                {durations.map((duration) => (
+                  <button
+                    key={duration}
+                    type="button"
+                    aria-pressed={days === duration}
+                    onClick={() => setDays(duration)}
+                    className={cn(
+                      "flex-1 py-2 rounded-2xl border border-(--border) text-sm text-(--placeholder) active:scale-90 transition-transform duration-200",
+                      days === duration && "border-(--text) text-(--text)",
+                    )}
+                  >
+                    {pollDays[duration]}
+                  </button>
+                ))}
+              </div>
+              <p className="px-3 pt-1 text-xs text-(--placeholder)">
+                La pregunta es el texto de tu post.
+              </p>
             </div>
-            <p className="px-3 pt-1 text-xs text-(--placeholder)">
-              La pregunta es el texto de tu post.
-            </p>
-          </div>
+          </AutoHeight>
         </form>
       </DialogContent>
     </Dialog>

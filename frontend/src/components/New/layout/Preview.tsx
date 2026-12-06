@@ -23,20 +23,21 @@ const Preview: React.FC<Props> = ({ content, setContent }) => {
   };
 
   return (
-    <div
-      className={`p-1 max-h-full object-cover relative pr-5 ${
-        content && "mb-3"
-      }`}
-    >
+    <div className={`p-1 max-h-full object-cover pr-5 ${content && "mb-3"}`}>
       {content && (
         <div
-          className="absolute z-30 rounded-full bg-gray-100 right-7 top-3 hover:cursor-pointer p-1"
-          onClick={() => setContent(null)}
+          key={content.type}
+          className="relative animate-in fade-in-0 duration-500"
         >
-          <X className="text-threads" />
+          <div
+            className="absolute z-30 rounded-full bg-gray-100 right-2 top-2 hover:cursor-pointer p-1"
+            onClick={() => setContent(null)}
+          >
+            <X className="text-threads" />
+          </div>
+          {cases(content)}
         </div>
       )}
-      {cases(content)}
     </div>
   );
 };

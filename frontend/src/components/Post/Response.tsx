@@ -4,6 +4,7 @@ import TextArea from "../New/TextArea";
 import Preview from "../New/layout/Preview";
 import Attachments from "../New/layout/Attachments";
 import Content from "./Content";
+import AutoHeight from "@/components/ui/AutoHeight";
 import { useUser } from "@/context/AuthContext";
 import { ContentObject, PostInterface } from "@/interfaces/Post";
 import { toast } from "sonner";
@@ -63,26 +64,28 @@ const Response: React.FC<Props> = ({ open, setOpen, data, parentId }) => {
             </button>
           </div>
         </DialogHeader>
-        <div className="max-h-[80vh] px-2 md:px-5 pb-6 overflow-y-auto">
-          <div className="mb-3 space-y-2">
-            <Header username={user.username} pfp={user.pfp}>
-              <div>
-                <TextArea
-                  text={text}
-                  setText={setText}
-                  setContent={setContent}
-                  placeholder={`Responde a ${userData.username}`}
-                />
-                <Preview content={content} setContent={setContent} />
-                <Attachments setContent={setContent} />
-              </div>
-            </Header>
-          </div>
-          <div className="pr-5">
-            <Header username={userData.username} pfp={userData.pfp}>
-              <Content post={data} />
-            </Header>
-          </div>
+        <div className="max-h-[80vh] px-2 md:px-5 overflow-y-auto">
+          <AutoHeight className="pb-6">
+            <div className="mb-3 space-y-2">
+              <Header username={user.username} pfp={user.pfp}>
+                <div>
+                  <TextArea
+                    text={text}
+                    setText={setText}
+                    setContent={setContent}
+                    placeholder={`Responde a ${userData.username}`}
+                  />
+                  <Preview content={content} setContent={setContent} />
+                  <Attachments setContent={setContent} />
+                </div>
+              </Header>
+            </div>
+            <div className="pr-5">
+              <Header username={userData.username} pfp={userData.pfp}>
+                <Content post={data} />
+              </Header>
+            </div>
+          </AutoHeight>
         </div>
       </DialogContent>
     </Dialog>

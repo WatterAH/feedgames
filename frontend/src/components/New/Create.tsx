@@ -3,6 +3,7 @@ import Header from "./layout/Header";
 import TextArea from "./TextArea";
 import Preview from "./layout/Preview";
 import Attachments from "./layout/Attachments";
+import AutoHeight from "@/components/ui/AutoHeight";
 import { toast } from "sonner";
 import { useUser } from "@/context/AuthContext";
 import postRouter from "@/routes/post";
@@ -86,21 +87,23 @@ const Create: React.FC<Props> = ({ open, setOpen }) => {
             </button>
           </div>
         </DialogHeader>
-        <div className="max-h-[80vh] px-2 md:px-5 pb-6 overflow-y-auto">
-          {user?.id && (
-            <Header username={user?.username} pfp={user?.pfp}>
-              <div>
-                <TextArea
-                  text={text}
-                  setText={setText}
-                  setContent={setContent}
-                  placeholder={`¿Qué hay en tu mente ${user?.name}?`}
-                />
-                <Preview content={content} setContent={setContent} />
-                <Attachments setContent={setContent} />
-              </div>
-            </Header>
-          )}
+        <div className="max-h-[80vh] px-2 md:px-5 overflow-y-auto">
+          <AutoHeight className="pb-6">
+            {user?.id && (
+              <Header username={user?.username} pfp={user?.pfp}>
+                <div>
+                  <TextArea
+                    text={text}
+                    setText={setText}
+                    setContent={setContent}
+                    placeholder={`¿Qué hay en tu mente ${user?.name}?`}
+                  />
+                  <Preview content={content} setContent={setContent} />
+                  <Attachments setContent={setContent} />
+                </div>
+              </Header>
+            )}
+          </AutoHeight>
         </div>
       </DialogContent>
     </Dialog>
