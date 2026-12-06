@@ -12,16 +12,15 @@ class PostController {
   async getPostById(req: Request, res: Response) {
     try {
       const id = req.params.id as string;
-      const userId = req.query.userId as string;
+      const userId: string = res.locals.userId;
 
       const postId = translator.toUUID(id);
-      const parsedUserId = translator.toUUID(userId);
 
       const query = await postService.find(postId);
       if (query.error) return sendError(res, query.error.message, 400);
       if (!query.data) return sendError(res, "Not found", 404);
 
-      const post = processPost(query.data, parsedUserId);
+      const post = processPost(query.data, userId);
 
       return sendSuccess(res, post);
     } catch (error: any) {
@@ -34,13 +33,11 @@ class PostController {
       const type = req.params.type as "feed" | "saved" | "liked" | "user";
       const rawlimit = req.query.limit as string;
       const rawpage = req.query.page as string;
-      const request_id = req.query.request_id as string;
-      const target_id = req.query.target_id as string;
+      const profileId = req.query.request_id as string;
+      const userId: string = res.locals.userId;
 
       const page = parseInt(rawpage, 10);
       const limit = parseInt(rawlimit, 10);
-      const requester = translator.toUUID(request_id);
-      const target = target_id ? translator.toUUID(target_id) : null;
 
       let query;
 
@@ -48,13 +45,15 @@ class PostController {
         case "feed":
           query = await postService.list(limit, page);
           break;
-        case "user":
-          if (!target) return sendError(res, "Target Required", 400);
-          query = await postService.from(requester, limit, page);
+        case "user": {
+          const author = translator.toUUID(profileId);
+          query = await postService.from(author, limit, page);
           break;
+        }
         case "liked":
         case "saved":
-          query = await postService.interacted(type, requester, limit, page);
+          if (!userId) return sendError(res, "Unauthorized", 401);
+          query = await postService.interacted(type, userId, limit, page);
           break;
         default:
           return sendError(res, "Invalid type", 400);
@@ -63,7 +62,7 @@ class PostController {
       if (query.error) return sendError(res, query.error.message, 400);
       if (!query.data) return sendError(res, "Not found", 404);
 
-      const posts = query.data.map((post) => processPost(post, requester));
+      const posts = query.data.map((post) => processPost(post, userId));
       return sendSuccess(res, posts);
     } catch (error: any) {
       console.log(error);
@@ -76,10 +75,9 @@ class PostController {
       const id = req.params.id as string;
       const rawlimit = req.query.limit as string;
       const rawpage = req.query.page as string;
-      const userId = req.query.userId as string;
+      const userId: string = res.locals.userId;
 
       const parentId = translator.toUUID(id);
-      const parsedUserId = translator.toUUID(userId);
       const limit = parseInt(rawlimit, 10);
       const page = parseInt(rawpage, 10);
 
@@ -87,7 +85,7 @@ class PostController {
       if (query.error) return sendError(res, query.error.message, 400);
       if (!query.data) return sendError(res, "Not found", 404);
 
-      const replies = query.data.map((post) => processPost(post, parsedUserId));
+      const replies = query.data.map((post) => processPost(post, userId));
       return sendSuccess(res, replies);
     } catch (error: any) {
       return sendError(res, error.message, 500);
@@ -96,10 +94,10 @@ class PostController {
 
   async createPost(req: Request, res: Response) {
     try {
-      let { userId, text, parentId, content } = req.body;
+      let { text, parentId, content } = req.body;
       const image = req.file;
+      const user_id: string = res.locals.userId;
 
-      const user_id = translator.toUUID(userId);
       parentId = parentId ? translator.toUUID(parentId) : null;
       content = JSON.parse(content);
 
@@ -142,11 +140,19 @@ class PostController {
   async updatePost(req: Request, res: Response) {
     try {
       const { id } = req.params;
-      const data = req.body;
+      const { text } = req.body;
+      const userId: string = res.locals.userId;
 
       const postId = translator.toUUID(id);
 
-      if (await postService.update(postId, data)) {
+      const query = await postService.find(postId);
+      if (query.error) return sendError(res, query.error.message, 400);
+      if (!query.data) return sendError(res, "Not found", 404);
+
+      const isOwner = query.data.user_id === userId;
+      if (!isOwner) return sendError(res, "Este post no es tuyo", 403);
+
+      if (await postService.update(postId, { text })) {
         return sendSuccess(res, true);
       }
       return sendError(res, "No se pudo actualizar el post", 400);
@@ -158,12 +164,16 @@ class PostController {
   async deletePost(req: Request, res: Response) {
     try {
       const id = req.params.id as string;
+      const userId: string = res.locals.userId;
 
       const postId = translator.toUUID(id);
 
       const query = await postService.find(postId);
       if (query.error) return sendError(res, query.error.message, 400);
       if (!query.data) return sendError(res, "Not found", 404);
+
+      const isOwner = query.data.user_id === userId;
+      if (!isOwner) return sendError(res, "Este post no es tuyo", 403);
 
       if (query.data.content[0].type == "image") {
         await files.deleteFile(query.data.content[0].data.url, "images");

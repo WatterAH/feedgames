@@ -11,13 +11,12 @@ const translator = shortUUID();
 class InboxController {
   async list(req: Request, res: Response) {
     try {
-      const id = req.params.id as string;
       const rawlimit = req.query.limit as string;
       const rawpage = req.query.page as string;
+      const userId: string = res.locals.userId;
 
       const page = parseInt(rawpage, 10);
       const limit = parseInt(rawlimit, 10);
-      const userId = translator.toUUID(id);
 
       const query = await inboxService.list(userId, limit, page);
       if (query.error) return sendError(res, query.error.message, 400);
@@ -33,15 +32,18 @@ class InboxController {
   async find(req: Request, res: Response) {
     try {
       const id = req.params.id as string;
-      const userId = req.query.userId as string;
+      const userId: string = res.locals.userId;
+
       const partyId = translator.toUUID(id);
-      const parsedUserId = translator.toUUID(userId);
+
+      const isMember = await inboxService.isMember(partyId, userId);
+      if (!isMember) return sendError(res, "No eres parte de la party", 403);
 
       const query = await inboxService.find(partyId);
       if (query.error) return sendError(res, query.error.message, 400);
       if (!query.data) return sendError(res, "Not found", 404);
 
-      const result = processParty(query.data, parsedUserId);
+      const result = processParty(query.data, userId);
       return sendSuccess(res, result);
     } catch (error: any) {
       return sendError(res, error.message, 500);
@@ -50,13 +52,13 @@ class InboxController {
 
   async create(req: Request, res: Response) {
     try {
-      const { id, users } = req.body;
+      const { users } = req.body;
+      const ownerId: string = res.locals.userId;
 
       if (!users || users.length < 1) {
         return sendError(res, "At least 1 user is required", 400);
       }
 
-      const ownerId = translator.toUUID(id);
       const guestsIds = users.map((u: string) => translator.toUUID(u));
 
       const members = Array.from(new Set([...guestsIds, ownerId]));
@@ -102,20 +104,23 @@ class InboxController {
   async messages(req: Request, res: Response) {
     try {
       const id = req.params.id as string;
-      const userId = req.query.userId as string;
       const rawlimit = req.query.limit as string;
       const rawpage = req.query.page as string;
+      const userId: string = res.locals.userId;
 
       const partyId = translator.toUUID(id);
       const limit = parseInt(rawlimit, 10);
       const page = parseInt(rawpage, 10);
+
+      const isMember = await inboxService.isMember(partyId, userId);
+      if (!isMember) return sendError(res, "No eres parte de la party", 403);
 
       const query = await inboxService.messages(partyId, limit, page);
       if (query.error) return sendError(res, query.error.message, 400);
       if (!query.data) return sendError(res, "Not found", 404);
 
       if (page === 0) {
-        inboxService.markAsRead(partyId, translator.toUUID(userId));
+        inboxService.markAsRead(partyId, userId);
       }
 
       const result = query.data.map((message) => processMessage(message));
@@ -129,8 +134,12 @@ class InboxController {
   async send(req: Request, res: Response) {
     try {
       const message: Message = req.body;
+      const userId: string = res.locals.userId;
+
       const partyId = translator.toUUID(message.party_id);
-      const userId = translator.toUUID(message.user_id);
+
+      const isMember = await inboxService.isMember(partyId, userId);
+      if (!isMember) return sendError(res, "No eres parte de la party", 403);
 
       const data = {
         party_id: partyId,
@@ -167,7 +176,7 @@ class InboxController {
   async markAsRead(req: Request, res: Response) {
     try {
       const partyId = translator.toUUID(req.body.partyId as string);
-      const userId = translator.toUUID(req.body.userId as string);
+      const userId: string = res.locals.userId;
 
       await inboxService.markAsRead(partyId, userId);
 
@@ -177,10 +186,9 @@ class InboxController {
     }
   }
 
-  async hasUnread(req: Request, res: Response) {
+  async hasUnread(_req: Request, res: Response) {
     try {
-      const id = req.params.id as string;
-      const userId = translator.toUUID(id);
+      const userId: string = res.locals.userId;
 
       const query = await inboxService.hasUnread(userId);
       if (query.error) return sendError(res, query.error.message, 400);

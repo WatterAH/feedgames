@@ -9,13 +9,13 @@ class ValService {
   private readonly americasUrl = "https://americas.api.riotgames.com";
   private readonly naUrl = "https://na.api.riotgames.com";
 
-  auth(userId: string): string {
+  auth(state: string): string {
     const redirectUri = `${process.env.SERVER_URL}/oauth2-callback`;
     const searchParams = new URLSearchParams({
       client_id: this.clientID,
       response_type: "code",
       scope: "openid",
-      state: userId,
+      state,
     });
 
     return `${this.rsoUrl}/authorize?redirect_uri=${redirectUri}&${searchParams.toString()}`;

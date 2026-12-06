@@ -56,10 +56,12 @@ export const processMatch = (match: Match) => {
 };
 
 export const processUser = (user: User, requestId: string) => {
-  const { id, followers, followed, password, ...rest } = user;
+  const { id, followers, followed, password, email, ...rest } = user;
+  const isOwner = id === requestId;
 
   return {
     id: translator.fromUUID(id),
+    email: isOwner ? email : undefined,
     follow: followers.some((u: any) => u.id_follower == requestId),
     followers: followers.length,
     followed: followed?.[0]?.count || 0,

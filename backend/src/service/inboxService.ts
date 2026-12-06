@@ -94,6 +94,17 @@ class InboxService {
     return !error;
   }
 
+  async isMember(partyId: string, userId: string): Promise<boolean> {
+    const { data, error } = await supabase
+      .from("party_members")
+      .select("user_id")
+      .eq("party_id", partyId)
+      .eq("user_id", userId)
+      .limit(1);
+
+    return error ? false : data.length > 0;
+  }
+
   async markAsRead(partyId: string, userId: string): Promise<boolean> {
     const { error } = await supabase.rpc("mark_party_as_read", {
       p_party_id: partyId,

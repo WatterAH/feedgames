@@ -17,6 +17,7 @@ const corsOptions: CorsOptions = {
   ],
   methods: "GET,HEAD,PUT,PATCH,POST,DELETE",
   credentials: true,
+  maxAge: 7200,
   optionsSuccessStatus: 204,
 };
 

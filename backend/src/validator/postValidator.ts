@@ -2,7 +2,7 @@ import { NextFunction, Request, Response } from "express";
 import { sendError } from "../libs/responseHandler";
 
 class PostValidator {
-  async post(req: Request, res: Response, next: NextFunction) {
+  post(req: Request, res: Response, next: NextFunction) {
     let { text, content } = req.body;
     content = JSON.parse(content);
     const image = req.file;
@@ -21,6 +21,10 @@ class PostValidator {
       return sendError(res, "Tu post está vacío!", 400);
     }
 
+    if (content?.type === "image" && !image) {
+      return sendError(res, "Falta la imagen de tu post!", 400);
+    }
+
     if (image) {
       const maxSize = 5 * 1024 * 1024; // 5 MB;
 
@@ -36,7 +40,7 @@ class PostValidator {
     next();
   }
 
-  async put(req: Request, res: Response, next: NextFunction) {
+  put(req: Request, res: Response, next: NextFunction) {
     let { text } = req.body;
 
     if (!text.trim()) {

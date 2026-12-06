@@ -1,19 +1,15 @@
 import { Request, Response } from "express";
-import shortUUID from "short-uuid";
 import alertService from "../service/alertService";
 import { sendError, sendSuccess } from "../libs/responseHandler";
 import { processAlert } from "../libs/server";
 
-const translator = shortUUID();
-
 class AlertController {
   async getAlerts(req: Request, res: Response) {
     try {
-      const id = req.query.id as string;
       const rawpage = req.query.page as string;
       const rawlimit = req.query.limit as string;
+      const userId: string = res.locals.userId;
 
-      const userId = translator.toUUID(id);
       const page = parseInt(rawpage, 10);
       const limit = parseInt(rawlimit, 10);
 
@@ -31,10 +27,14 @@ class AlertController {
   async getAlertById(req: Request, res: Response) {
     try {
       const id = req.params.id as string;
+      const userId: string = res.locals.userId;
 
       const alert = await alertService.find(id);
       if (alert.error) return sendError(res, alert.error.message, 400);
       if (!alert.data) return sendError(res, "Not found", 404);
+
+      const isOwner = alert.data.receiver_id === userId;
+      if (!isOwner) return sendError(res, "Esta alerta no es tuya", 403);
 
       const result = processAlert(alert.data);
       return sendSuccess(res, result);
@@ -43,11 +43,9 @@ class AlertController {
     }
   }
 
-  async hasUnreadAlerts(req: Request, res: Response) {
+  async hasUnreadAlerts(_req: Request, res: Response) {
     try {
-      const id = req.params.id as string;
-
-      const userId = translator.toUUID(id);
+      const userId: string = res.locals.userId;
 
       const unread = await alertService.hasAlerts(userId);
 
@@ -57,11 +55,9 @@ class AlertController {
     }
   }
 
-  async readAlerts(req: Request, res: Response) {
+  async readAlerts(_req: Request, res: Response) {
     try {
-      const id = req.params.id as string;
-
-      const userId = translator.toUUID(id);
+      const userId: string = res.locals.userId;
 
       await alertService.read(userId);
 
@@ -74,6 +70,14 @@ class AlertController {
   async deleteAlert(req: Request, res: Response) {
     try {
       const { id } = req.params;
+      const userId: string = res.locals.userId;
+
+      const alert = await alertService.find(id);
+      if (alert.error) return sendError(res, alert.error.message, 400);
+      if (!alert.data) return sendError(res, "Not found", 404);
+
+      const isOwner = alert.data.receiver_id === userId;
+      if (!isOwner) return sendError(res, "Esta alerta no es tuya", 403);
 
       if (await alertService.delete(id)) {
         return sendSuccess(res, "Eliminada");

@@ -14,16 +14,15 @@ class UserController {
   async getProfileById(req: Request, res: Response) {
     try {
       const id = req.params.id as string;
-      const requestId = req.query.requestId as string;
+      const userId: string = res.locals.userId;
 
-      const parsedUserId = translator.toUUID(id as string);
-      const parsedRequestId = translator.toUUID(requestId as string);
+      const profileId = translator.toUUID(id);
 
-      const query = await userService.find(parsedUserId, "id");
+      const query = await userService.find(profileId, "id");
       if (query.error) return sendError(res, query.error.message, 400);
       if (!query.data) return sendError(res, "Not found", 404);
 
-      const result = processUser(query.data, parsedRequestId);
+      const result = processUser(query.data, userId);
       return sendSuccess(res, result);
     } catch (error: any) {
       return sendError(res, error.message, 500);
@@ -32,14 +31,15 @@ class UserController {
 
   async createProfile(req: Request, res: Response) {
     try {
-      const data: User = req.body;
-      data.password = await bcryptjs.hash(data.password, 10);
+      const { name, username, email, password } = req.body;
+      const hash = await bcryptjs.hash(password, 10);
 
+      const data = { name, username, email, password: hash };
       const user = await userService.create(data);
       if (user.error) return sendError(res, user.error.message, 500);
       if (!user.data) return sendError(res, "Error al crear perfil", 500);
 
-      const result = processUser(user.data, "");
+      const result = processUser(user.data, user.data.id);
 
       const token = await createAccessToken({ id: result.id });
       return sendSuccess(res, { user: result, token });
@@ -50,22 +50,21 @@ class UserController {
 
   async updateProfile(req: Request, res: Response) {
     try {
-      const { id } = req.params;
-      let { data } = req.body;
-      data = JSON.parse(data);
+      const { name, username, bio, theme } = JSON.parse(req.body.data);
       const image = req.file;
-      if (!data.bio.trim()) data.bio = "Sin descripción";
+      const userId: string = res.locals.userId;
 
-      const parsedId = translator.toUUID(id);
-      const pfpname = await files.updateProfilePicture(image, parsedId);
+      const data: Partial<User> = { name, username, bio, theme };
+      if (!bio.trim()) data.bio = "Sin descripción";
 
+      const pfpname = await files.updateProfilePicture(image, userId);
       if (pfpname) data.pfp = pfpname;
 
-      const user = await userService.update(parsedId, data);
+      const user = await userService.update(userId, data);
       if (user.error) return sendError(res, user.error.message, 500);
       if (!user.data) return sendError(res, "Error al actualizar perfil", 500);
 
-      const result = processUser(user.data, parsedId);
+      const result = processUser(user.data, userId);
       return sendSuccess(res, result);
     } catch (error: any) {
       return sendError(res, error.message, 500);
@@ -88,7 +87,7 @@ class UserController {
         return sendError(res, "Verifica tus credenciales", 401);
       }
 
-      const result = processUser(data, "");
+      const result = processUser(data, data.id);
       const token = await createAccessToken({ id: result.id });
       return sendSuccess(res, { user: result, token });
     } catch (error: any) {
@@ -100,7 +99,7 @@ class UserController {
     try {
       const token = req.params.token;
       const data = await validateToken(token);
-      if (!data) return sendError(res, "Unauthorized", 401);
+      if (!data?.id) return sendError(res, "Unauthorized", 401);
 
       const userId = translator.toUUID(data.id);
 
@@ -108,7 +107,7 @@ class UserController {
       if (user.error) return sendError(res, user.error.message, 400);
       if (!user.data) return sendError(res, "Not found", 404);
 
-      const result = processUser(user.data, "");
+      const result = processUser(user.data, userId);
 
       return sendSuccess(res, { user: result, token });
     } catch (error: any) {

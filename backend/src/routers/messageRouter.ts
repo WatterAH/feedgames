@@ -1,7 +1,10 @@
 import { Router } from "express";
 import inboxController from "../controllers/inboxController";
+import authValidator from "../validator/authValidator";
 
 const messageRouter = Router();
+
+messageRouter.use(authValidator.required);
 
 messageRouter.get("/:id", inboxController.messages);
 messageRouter.post("/", inboxController.send);

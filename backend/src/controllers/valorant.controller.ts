@@ -1,38 +1,36 @@
-import shortUUID from "short-uuid";
 import userService from "../service/userService";
 import ValService from "../service/valService";
-import { createAccessToken } from "../libs/token";
+import { createAccessToken, validateToken } from "../libs/token";
 import { Request, Response } from "express";
 import { processUser } from "../libs/server";
 import { sendError, sendSuccess } from "../libs/responseHandler";
 
-const translator = shortUUID();
-
 class ValController {
-  async auth(req: Request, res: Response) {
+  async auth(_req: Request, res: Response) {
     try {
-      const id = req.params.userId as string;
-      const userId = translator.toUUID(id);
+      const linkId: string = res.locals.userId;
       const valClient = new ValService();
 
-      const url = valClient.auth(userId);
-      return res.redirect(url);
+      const state = await createAccessToken({ linkId }, "10m");
+      if (!state) return sendError(res, "No se pudo completar", 500);
+
+      const url = valClient.auth(state);
+      return sendSuccess(res, url);
     } catch (error: any) {
       return sendError(res, error.message, 500);
     }
   }
 
-  async unlink(req: Request, res: Response) {
+  async unlink(_req: Request, res: Response) {
     try {
-      const id = req.params.userId as string;
-      const userId = translator.toUUID(id);
+      const userId: string = res.locals.userId;
 
       const updated = await userService.update(userId, { riotId: null });
       if (updated.error) return sendError(res, updated.error.message, 400);
       if (!updated.data) return sendError(res, "No se pudo completar", 500);
 
-      const user = processUser(updated.data, "");
-      const token = await createAccessToken(user);
+      const user = processUser(updated.data, userId);
+      const token = await createAccessToken({ id: user.id });
       return sendSuccess(res, { user, token });
     } catch (error: any) {
       return sendError(res, error.message, 500);
@@ -45,6 +43,9 @@ class ValController {
       const code = req.query.code as string;
       const state = req.query.state as string;
 
+      const data = await validateToken(state);
+      if (!data?.linkId) return res.redirect(clientURL + "?error=true");
+
       const valClient = new ValService();
 
       const accessToken = await valClient.exchange(code);
@@ -53,7 +54,7 @@ class ValController {
       const riotId = await valClient.identify(accessToken);
       if (!riotId) return res.redirect(clientURL + "?error=true");
 
-      const updated = await userService.update(state, { riotId });
+      const updated = await userService.update(data.linkId, { riotId });
       if (updated.error) return res.redirect(clientURL);
       if (!updated.data) return res.redirect(clientURL + "?error=true");
 

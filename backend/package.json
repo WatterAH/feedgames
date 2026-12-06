@@ -7,7 +7,8 @@
   "scripts": {
     "start": "node server/index.js",
     "dev": "ts-node-dev index.ts",
-    "build": "tsc"
+    "build": "tsc",
+    "test": "node --require ts-node/register --test tests/auth.test.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.48.0",

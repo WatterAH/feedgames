@@ -26,7 +26,7 @@ class ServiceController {
       const { password, token } = req.body;
 
       const data = await validateToken(token);
-      if (!data) return sendError(res, "El token no es valido", 401);
+      if (!data?.userId) return sendError(res, "El token no es valido", 401);
 
       const hash = await bcryptjs.hash(password, 10);
 
@@ -36,7 +36,7 @@ class ServiceController {
       if (user.error) return sendError(res, user.error.message, 400);
       if (!user.data) return sendError(res, "No se pudo completar", 500);
 
-      return sendSuccess(res, user.data);
+      return sendSuccess(res, true);
     } catch (error: any) {
       return sendError(res, error.message, 500);
     }

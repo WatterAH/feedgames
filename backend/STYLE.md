@@ -11,7 +11,7 @@ Cada petición se lee de arriba a abajo, como una lista de pasos: sacar datos, c
 | Carpeta | Qué hace | Qué no hace |
 | --- | --- | --- |
 | `routers/` | Conecta ruta, validador y controlador | Lógica |
-| `validator/` | Revisa el body y responde 400 antes del controlador | Guardar datos |
+| `validator/` | Revisa la sesión o el body y corta antes del controlador | Guardar datos |
 | `controllers/` | Lee `req`, coordina servicios y responde | Hablar con Supabase |
 | `service/` | Habla con Supabase o con APIs externas | Conocer `req` y `res` |
 | `libs/` | Funciones de apoyo y transformaciones `process*` | Manejar rutas |
@@ -41,16 +41,15 @@ Esta es la forma base. Todos los métodos de los controladores llevan su propio 
 async getPostById(req: Request, res: Response) {
   try {
     const id = req.params.id as string;
-    const userId = req.query.userId as string;
+    const userId: string = res.locals.userId;
 
     const postId = translator.toUUID(id);
-    const parsedUserId = translator.toUUID(userId);
 
     const query = await postService.find(postId);
     if (query.error) return sendError(res, query.error.message, 400);
     if (!query.data) return sendError(res, "Not found", 404);
 
-    const post = processPost(query.data, parsedUserId);
+    const post = processPost(query.data, userId);
 
     return sendSuccess(res, post);
   } catch (error: any) {
@@ -75,6 +74,21 @@ if (await postService.delete(postId)) {
 
 return sendError(res, "No se pudo eliminar el post", 400);
 ```
+
+## Sesión y permisos
+
+- El ID de quien hace la petición sale siempre de `res.locals.userId`, nunca del body, la query o la URL. Ya es un UUID, y vale `""` si es un visitante.
+- Las rutas privadas llevan `authValidator.required`, antes de `multer` y de los demás validadores. Si todo el router es privado, va una vez con `router.use`.
+- Antes de editar o borrar se revisa al dueño, justo después de los guards de la consulta:
+
+```ts
+const isOwner = query.data.user_id === userId;
+if (!isOwner) return sendError(res, "Este post no es tuyo", 403);
+```
+
+- Al guardar se destructuran los campos permitidos. Nunca se pasa `req.body` entero al servicio.
+- Cada tipo de token tiene su propio campo: `id` para la sesión, `userId` para recuperar la contraseña y `linkId` para vincular Riot. Así uno no sirve en lugar de otro.
+- Una ruta privada nueva se agrega a `tests/auth.test.ts`. Se corren con `npm test`.
 
 ## El servicio
 
@@ -161,5 +175,5 @@ No lo repitas en código nuevo:
 - `console.log(error)` olvidado dentro de un `catch`.
 - La lista de formatos de imagen duplicada en los dos validadores.
 - `valorant.controller.ts` y `valorant.router.ts`, que no siguen el nombre de los demás archivos.
-- Responder datos sin pasar por `process*`, como en `resetPassword` y `botsController`.
+- Responder datos sin pasar por `process*`, como en `botsController`.
 - `sendError` sin `return` en los `catch` de `botsController`.

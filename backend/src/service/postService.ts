@@ -140,7 +140,7 @@ class PostService {
     return error ? false : true;
   }
 
-  async update(id: string, post: PostInterface) {
+  async update(id: string, post: Partial<PostInterface>) {
     const { error } = await supabase
       .from("posts")
       .update([{ edited: true, ...post }])

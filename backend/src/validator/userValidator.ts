@@ -18,7 +18,7 @@ class UserValidator {
     next();
   }
 
-  async put(req: Request, res: Response, next: NextFunction) {
+  put(req: Request, res: Response, next: NextFunction) {
     let { data } = req.body;
     data = JSON.parse(data);
     const image = req.file;

@@ -26,8 +26,10 @@ class UserService {
     const query = supabase.from(this.table).select(this.query);
 
     if (type === "search") {
+      const pattern = JSON.stringify(`%${value}%`);
+
       const { data, error } = await query
-        .or(`username.ilike.%${value}%,name.ilike.%${value}%`)
+        .or(`username.ilike.${pattern},name.ilike.${pattern}`)
         .limit(10);
       return { data, error };
     }
@@ -37,7 +39,7 @@ class UserService {
   }
 
   async create(
-    user: User,
+    user: Partial<User>,
   ): Promise<{ data: User | null; error: PostgrestError | null }> {
     const { data, error } = await supabase
       .from(this.table)

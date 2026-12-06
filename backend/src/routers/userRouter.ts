@@ -1,6 +1,7 @@
 import { Router } from "express";
 import userController from "../controllers/userController";
 import multer from "multer";
+import authValidator from "../validator/authValidator";
 import userValidator from "../validator/userValidator";
 
 const userRouter = Router();
@@ -12,6 +13,7 @@ userRouter.get("/:id", userController.getProfileById);
 userRouter.post("/", userValidator.post, userController.createProfile);
 userRouter.put(
   "/:id",
+  authValidator.required,
   upload.single("image"),
   userValidator.put,
   userController.updateProfile,

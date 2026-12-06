@@ -9,8 +9,11 @@ import serviceRouter from "../routers/serviceRouter";
 import inboxRouter from "../routers/inboxRouter";
 import messageRouter from "../routers/messageRouter";
 import botsRouter from "../routers/botsRouter";
+import authValidator from "../validator/authValidator";
 
 const app = express();
+
+app.use(authValidator.identify);
 
 app.use(searchRouter);
 app.use(valorantRouter);
