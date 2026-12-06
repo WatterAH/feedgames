@@ -23,9 +23,7 @@ interface Props {
 const Edit: React.FC<Props> = ({ open, setOpen }) => {
   const data =
     useSelector((state: RootState) => state.user.user) || defaultUser;
-  const src = data.pfp
-    ? process.env.NEXT_PUBLIC_IMAGES + data.pfp
-    : "/default.png";
+  const src = data.pfp ? process.env.NEXT_PUBLIC_IMAGES + data.pfp : null;
 
   const [picture, setPicture] = useState(src);
   const [name, setName] = useState(data.name);

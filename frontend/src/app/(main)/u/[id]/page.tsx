@@ -1,5 +1,6 @@
 import { getSession } from "@/lib/client";
 import { defaultUser } from "@/interfaces/User";
+import { SITE_URL } from "@/constants/server";
 import ProfilePage from "@/components/Layout/ProfilePage";
 import userRouter from "@/routes/profile";
 import { Metadata } from "next";
@@ -13,13 +14,10 @@ export async function generateMetadata({
 
   try {
     const user = await userRouter.find(id, "");
-    const siteUrl =
-      process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_SERVER_HOST;
-
     const imgId = user?.pfp;
     const src = imgId
       ? `${process.env.NEXT_PUBLIC_IMAGES}/${imgId}`
-      : `${siteUrl}/default.png`;
+      : `${SITE_URL}/default.png`;
 
     let text = "";
     let description = "";

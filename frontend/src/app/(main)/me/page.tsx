@@ -3,19 +3,17 @@ import MyPage from "./MyPage";
 import { getSession } from "@/lib/client";
 import userRouter from "@/routes/profile";
 import { defaultUser } from "@/interfaces/User";
+import { SITE_URL } from "@/constants/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { userId } = await getSession();
 
   try {
     const user = await userRouter.find(userId, "");
-    const siteUrl =
-      process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_SERVER_HOST;
-
     const imgId = user?.pfp;
     const src = imgId
       ? `${process.env.NEXT_PUBLIC_IMAGES}/${imgId}`
-      : `${siteUrl}/default.png`;
+      : `${SITE_URL}/default.png`;
 
     let text = "";
     let description = "";
