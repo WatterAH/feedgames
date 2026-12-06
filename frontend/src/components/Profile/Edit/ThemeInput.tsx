@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import SelectTheme from "../Theme/SelectTheme";
-import { Theme } from "@/constants/themes";
+import { getCover, Theme } from "@/constants/themes";
 import Image from "next/image";
 
 interface Props {
@@ -10,6 +10,8 @@ interface Props {
 
 const ThemeInput: React.FC<Props> = ({ theme, setTheme }) => {
   const [open, setOpen] = useState(false);
+  const cover = getCover(theme);
+
   const handleClick = () => setOpen(true);
 
   return (
@@ -19,11 +21,12 @@ const ThemeInput: React.FC<Props> = ({ theme, setTheme }) => {
         onClick={handleClick}
       >
         <div className="rounded-full relative h-24 w-24 bg-(--background)">
-          {theme !== "default" && (
+          {cover && (
             <Image
               fill
-              src={`/themes/${theme}.png`}
+              src={cover.image}
               alt={theme}
+              sizes="96px"
               className="rounded-full object-cover"
             />
           )}

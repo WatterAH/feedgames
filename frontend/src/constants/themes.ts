@@ -1,79 +1,42 @@
 // PROFILE THEMES
 
-export type Theme =
-  | "default"
-  | "zelda"
-  | "link"
-  | "minecraft"
-  | "cherry-leaves"
-  | "killjoy"
-  | "jett";
-type ThemesDictionary = {
-  [key in Theme]: {
-    backGround: string;
-    usernameClass: string;
-    iconClass: string;
-    detailsClass: string;
-    nameClass: string;
-  };
+const defaultClasses = {
+  usernameClass: "text-(--text)",
+  iconClass: "text-(--text)",
+  nameClass: "text-(--text)",
+  detailsClass: "text-(--text)",
 };
 
-export const previewThemes: { src: string; theme: string; value: Theme }[] = [
-  { src: "white", theme: "Default", value: "default" },
-  { src: "/cherry-leaves.mp4", theme: "Cherry Leaves", value: "cherry-leaves" },
-  { src: "/minecraft.mp4", theme: "Minecraft", value: "minecraft" },
-  { src: "/link.mp4", theme: "Link ToTk", value: "link" },
-  { src: "/zelda.mp4", theme: "Zelda ToTK", value: "zelda" },
-  { src: "/killjoy.mp4", theme: "Killjoy", value: "killjoy" },
-  { src: "/jett.mp4", theme: "Jett", value: "jett" },
-];
-
-const baseVideoClasses = {
+const coverClasses = {
   usernameClass: "text-white text-shadow-xl",
   nameClass: "text-white font-bold text-shadow-xl",
   iconClass: "text-white text-shadow-xl",
   detailsClass: "text-white font-bold text-shadow-xl",
 };
 
-export const themes: ThemesDictionary = {
-  default: {
-    backGround: "",
-    usernameClass: "text-(--text)",
-    iconClass: "text-(--text)",
-    nameClass: "text-(--text)",
-    detailsClass: "text-(--text)",
-  },
-  zelda: {
-    backGround: "/zelda.mp4",
-    ...baseVideoClasses,
-  },
-  link: {
-    backGround: "/link.mp4",
-    ...baseVideoClasses,
-  },
-  minecraft: {
-    backGround: "/minecraft.mp4",
-    ...baseVideoClasses,
-  },
-  "cherry-leaves": {
-    backGround: "/cherry-leaves.mp4",
-    ...baseVideoClasses,
-  },
-  jett: {
-    backGround: "/jett.mp4",
-    ...baseVideoClasses,
-  },
-  killjoy: {
-    backGround: "/killjoy.mp4",
-    ...baseVideoClasses,
-  },
+export const themes = {
+  default: { name: "Default", classes: defaultClasses },
+  "cherry-leaves": { name: "Cherry Leaves", classes: coverClasses },
+  minecraft: { name: "Minecraft", classes: coverClasses },
+  link: { name: "Link ToTk", classes: coverClasses },
+  zelda: { name: "Zelda ToTK", classes: coverClasses },
+  killjoy: { name: "Killjoy", classes: coverClasses },
+  jett: { name: "Jett", classes: coverClasses },
 };
 
-type theme = keyof typeof themes;
+export type Theme = keyof typeof themes;
 
-export function getThemeClasses(theme: theme) {
-  return themes[theme];
-}
+export const themeKeys = Object.keys(themes) as Theme[];
+
+export const getThemeClasses = (theme: Theme) => {
+  return themes[theme]?.classes ?? defaultClasses;
+};
+
+export const getCover = (theme: Theme) => {
+  if (theme === "default" || !themes[theme]) return null;
+
+  return { image: `/themes/${theme}.webp`, video: `/themes/${theme}.mp4` };
+};
 
 // GLOBAL THEMES
 

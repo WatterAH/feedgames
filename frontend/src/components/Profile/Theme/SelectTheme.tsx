@@ -1,6 +1,6 @@
 import React from "react";
 import Preview from "./Preview";
-import { previewThemes, Theme } from "@/constants/themes";
+import { Theme, themeKeys } from "@/constants/themes";
 import {
   Dialog,
   DialogContent,
@@ -30,13 +30,13 @@ const SelectTheme: React.FC<Props> = ({ open, setOpen, theme, setTheme }) => {
           </button>
         </DialogHeader>
         <div className="flex flex-wrap p-3 gap-2 h-[60vh] overflow-y-auto">
-          {previewThemes.map((preview) => (
+          {themeKeys.map((key) => (
             <Preview
-              key={preview.value}
+              key={key}
+              theme={key}
               current={theme}
               setOpen={setOpen}
               setTheme={setTheme}
-              {...preview}
             />
           ))}
         </div>

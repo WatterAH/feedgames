@@ -180,6 +180,7 @@ El código existente sigue otra regla, que casi siempre se cumple y no hace falt
 - Clases condicionales con `cn()`. Los template strings en `className` son la forma anterior.
 - Detalles de la casa: `active:scale-90`, `transition-all duration-500`, `rounded-xl` y `rounded-2xl`.
 - Iconos de `lucide-react`.
+- Los temas de perfil se agregan con `npm run theme <video> <nombre>`, que deja el video y su imagen en `public/themes`, y una línea en `constants/themes.ts`.
 
 ## Formato
 
