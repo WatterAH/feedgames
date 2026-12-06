@@ -1,23 +1,20 @@
 import Image from "next/image";
-import { Match, MatchShowCase } from "@/interfaces/Valorant";
-import { getQueueId, valMatchStats } from "@/lib/valorant";
+import { Match } from "@/interfaces/Valorant";
+import { getKDAStats } from "@/lib/valorant";
 import { useAgent, useMap } from "@/context/ValorantContext";
 import { ChevronRight, Crosshair, Star, Swords } from "lucide-react";
 
 interface Props {
   match: Match;
-  setVal: (stats: MatchShowCase) => void;
+  onSelect: (match: Match) => void;
 }
 
-const ValMatch: React.FC<Props> = ({ match, setVal }) => {
-  const { preview } = match;
-  const map = useMap(preview.mapId);
-  const agent = useAgent(preview.characterId);
+const ValMatch: React.FC<Props> = ({ match, onSelect }) => {
+  const map = useMap(match.mapId);
+  const agent = useAgent(match.characterId);
+  const kda = getKDAStats(match.playerStats);
 
-  const handleClick = () => {
-    const stats = valMatchStats(match);
-    setVal(stats);
-  };
+  const handleClick = () => onSelect(match);
 
   return (
     <li
@@ -40,7 +37,7 @@ const ValMatch: React.FC<Props> = ({ match, setVal }) => {
               {agent?.agentName}
             </h3>
             <span className="text-white text-sm font-raleway font-medium flex items-center justify-center">
-              {map?.mapName} | {getQueueId(preview.queueId)}
+              {map?.mapName} | {match.queueId}
             </span>
           </div>
         </span>
@@ -60,15 +57,15 @@ const ValMatch: React.FC<Props> = ({ match, setVal }) => {
       <div className="flex justify-between px-3 py-1 font-medium text-xs text-(--text)">
         <span className="flex items-center justify-center gap-x-0.5">
           <Crosshair className="text-(--placeholder) h-4" />
-          {preview.kda}
+          {kda}
         </span>
         <span className="flex items-center justify-center gap-x-0.5">
           <Star className="text-(--placeholder) h-4" />
-          {preview.score}
+          {match.scorePerRound}
         </span>
         <span className="flex items-center justify-center gap-x-0.5">
           <Swords className="text-(--placeholder) h-4" />
-          {preview.results}
+          {match.results}
         </span>
         <span className="p-0.5 bg-(--placeholder) rounded-md">
           <ChevronRight className="h-5" />

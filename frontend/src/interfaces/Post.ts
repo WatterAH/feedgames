@@ -1,5 +1,5 @@
 import { defaultUser, User } from "./User";
-import { MatchShowCase } from "./Valorant";
+import { Match, MatchShowCase } from "./Valorant";
 
 export interface PixelArtProps {
   gridSize: number;
@@ -57,7 +57,7 @@ export interface PostInterface {
 
 export type ContentInterface =
   | { type: "image"; data: File }
-  | { type: "valorant"; data: MatchShowCase }
+  | { type: "valorant"; data: Match }
   | { type: "pixelart"; data: PixelArtProps }
   | { type: "textonly"; data: null };
 

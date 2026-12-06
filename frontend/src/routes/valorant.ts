@@ -1,5 +1,5 @@
 import { User } from "@/interfaces/User";
-import { Match, MatchList } from "@/interfaces/Valorant";
+import { Match } from "@/interfaces/Valorant";
 import request from "@/lib/request";
 const URL = process.env.NEXT_PUBLIC_SERVER_HOST;
 
@@ -14,8 +14,8 @@ class ValRouter {
     return request.delete(`${this.url}/unlink/${userId}`);
   }
 
-  async list(puuid: string): Promise<Match[]> {
-    return request.get(`${this.url}/list/${puuid}`);
+  async list(): Promise<Match[]> {
+    return request.get(`${this.url}/list`);
   }
 }
 

@@ -40,21 +40,24 @@ export const useRiotToken = () => {
   }, [token, user.id, login, setCookie]);
 };
 
-export const useGetMatches = (puuid: string | undefined) => {
+export const useGetMatches = () => {
   const [matches, setMatches] = useState<Match[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(false);
 
-  const fetchMatches = useCallback(async () => {
-    if (!puuid) return;
+  const getMatches = useCallback(async () => {
+    setLoading(true);
+    setError(false);
 
     try {
-      const data = await valRouter.list(puuid);
+      const data = await valRouter.list();
       setMatches(data);
-    } catch (_error: any) {}
-  }, [puuid]);
+    } catch (_error) {
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
-  useEffect(() => {
-    fetchMatches();
-  }, [fetchMatches]);
-
-  return { matches };
+  return { matches, loading, error, getMatches };
 };

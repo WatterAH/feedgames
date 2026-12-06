@@ -34,7 +34,7 @@ class PostRouter {
     const formData = new FormData();
     formData.append("userId", userId);
     formData.append("text", text);
-    formData.append("content", JSON.stringify(content));
+    formData.append("content", this.serialize(content));
     if (parentId) formData.append("parentId", parentId);
     if (content?.type == "image") formData.append("image", content.data);
 
@@ -61,6 +61,13 @@ class PostRouter {
     return request.get(
       `${this.url}/replies/${parentId}?userId=${userId}&page=${page}&limit=${limit}`,
     );
+  }
+
+  private serialize(content: ContentObject) {
+    if (content?.type !== "valorant") return JSON.stringify(content);
+
+    const { matchId } = content.data;
+    return JSON.stringify({ type: "valorant", data: { matchId } });
   }
 }
 

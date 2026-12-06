@@ -8,7 +8,6 @@ import Preview from "./layout/Preview";
 import { toast } from "sonner";
 import { useUser } from "@/context/AuthContext";
 import postRouter from "@/routes/post";
-import { useGetMatches } from "@/hooks/useValorant";
 import { ContentObject } from "@/interfaces/Post";
 import { AppDispatch, RootState } from "@/store/store";
 import { useDispatch, useSelector } from "react-redux";
@@ -31,7 +30,6 @@ interface Props {
 const Create: React.FC<Props> = ({ open, setOpen }) => {
   const { user: userSession } = useUser();
   const { user } = useSelector((state: RootState) => state.user);
-  const { matches } = useGetMatches(userSession.riotId?.puuid);
   const [text, setText] = useState("");
   const [content, setContent] = useState<ContentObject>(null);
   const dispatch: AppDispatch = useDispatch();
@@ -100,7 +98,7 @@ const Create: React.FC<Props> = ({ open, setOpen }) => {
                 <div className="flex gap-x-3">
                   <ImageInput setContent={setContent} />
                   <Canvas setContent={setContent} />
-                  <MatchInput matches={matches} setContent={setContent} />
+                  <MatchInput setContent={setContent} />
                 </div>
               </div>
             </Header>

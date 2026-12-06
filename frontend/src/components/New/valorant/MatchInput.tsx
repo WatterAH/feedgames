@@ -1,9 +1,10 @@
 import React, { useState } from "react";
-import ValMatch from "./ValMatch";
-import { Match, MatchShowCase } from "@/interfaces/Valorant";
+import MatchButton from "./MatchButton";
+import MatchList from "./MatchList";
+import { Match } from "@/interfaces/Valorant";
 import { useUser } from "@/context/AuthContext";
 import { ContentObject } from "@/interfaces/Post";
-import MatchButton from "./MatchButton";
+import { useGetMatches } from "@/hooks/useValorant";
 import {
   Dialog,
   DialogContent,
@@ -14,21 +15,26 @@ import { X } from "lucide-react";
 
 interface Props {
   setContent: (content: ContentObject) => void;
-  matches: Match[];
 }
 
-const MatchInput: React.FC<Props> = ({ setContent, matches }) => {
+const MatchInput: React.FC<Props> = ({ setContent }) => {
   const { user } = useUser();
+  const { getMatches, ...list } = useGetMatches();
   const [isOpen, setIsOpen] = useState(false);
 
-  const setVal = (stats: MatchShowCase) => {
-    setContent({ type: "valorant", data: stats });
+  const handleOpen = () => {
+    setIsOpen(true);
+    getMatches();
+  };
+
+  const handleSelect = (match: Match) => {
+    setContent({ type: "valorant", data: match });
     setIsOpen(false);
   };
 
   return (
     <>
-      <MatchButton setIsOpen={setIsOpen} matchesLenght={matches.length} />
+      <MatchButton onOpen={handleOpen} linked={!!user.riotId} />
       {user.riotId && (
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
           <DialogContent showCloseButton={false} className="sm:max-w-sm">
@@ -43,10 +49,8 @@ const MatchInput: React.FC<Props> = ({ setContent, matches }) => {
                 <X />
               </button>
             </DialogHeader>
-            <div className="h-[60vh] overflow-y-auto space-y-2">
-              {matches.map((match, i) => (
-                <ValMatch key={i} match={match} setVal={setVal} />
-              ))}
+            <div className="h-[60vh] overflow-y-auto">
+              <MatchList {...list} onSelect={handleSelect} />
             </div>
           </DialogContent>
         </Dialog>

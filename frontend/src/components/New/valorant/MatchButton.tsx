@@ -9,21 +9,21 @@ import {
 } from "@/components/ui/Tooltip";
 
 interface Props {
-  setIsOpen: (open: boolean) => void;
-  matchesLenght: number;
+  onOpen: () => void;
+  linked: boolean;
 }
 
-const MatchButton: React.FC<Props> = ({ setIsOpen, matchesLenght }) => {
+const MatchButton: React.FC<Props> = ({ onOpen, linked }) => {
   const { theme } = useTheme();
   const rawColor = getThemeColors(theme).placeholder || "#ffffff";
   const iconColor = rawColor.replace("#", "");
 
   const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
-    setIsOpen(true);
+    onOpen();
   };
 
-  return matchesLenght > 0 ? (
+  return linked ? (
     <button onClick={handleClick}>
       <Image
         src={`https://img.icons8.com/?size=100&id=GSHWFnD9x56D&format=png&color=${iconColor}`}
