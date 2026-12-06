@@ -20,14 +20,19 @@ const handleNewPost = async (
   dispatch: AppDispatch,
 ) => {
   const { new: post } = payload;
-  const newPost = await postRouter.find(post.id, "");
+  if (post.parentId) return;
 
-  if (newPost.user_id !== translator.toUUID(userId)) {
-    dispatch(addPost(newPost));
-    toast("Nuevas publicaciones");
-  } else {
+  const postId = translator.fromUUID(post.id);
+  const isOwnPost = post.user_id === translator.toUUID(userId);
+  const newPost = await postRouter.find(postId, "");
+
+  if (isOwnPost) {
     dispatch(addMyPost(newPost));
+    return;
   }
+
+  dispatch(addPost(newPost));
+  toast("Nuevas publicaciones");
 };
 
 const handleAlert = async (
