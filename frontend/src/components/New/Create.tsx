@@ -46,6 +46,10 @@ const Create: React.FC<Props> = ({ open, setOpen }) => {
       );
     }
 
+    if (content?.type === "poll" && !text.trim()) {
+      return toast.error("Escribe la pregunta de tu encuesta");
+    }
+
     setOpen(false);
     toast.promise(postRouter.create(user.id, text, content), {
       loading: "Publicando...",

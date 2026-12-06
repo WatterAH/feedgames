@@ -3,7 +3,7 @@ import shortUUID from "short-uuid";
 import postService from "../service/postService";
 import { sendError, sendSuccess } from "../libs/responseHandler";
 import { buildContent } from "../libs/content";
-import { processPost } from "../libs/server";
+import { getContent, processPost } from "../libs/server";
 import files from "../libs/files";
 import alertService from "../service/alertService";
 
@@ -154,6 +154,11 @@ class PostController {
       const isOwner = query.data.user_id === userId;
       if (!isOwner) return sendError(res, "Este post no es tuyo", 403);
 
+      const isPoll = getContent(query.data).type === "poll";
+      if (isPoll && query.data.votes.length > 0) {
+        return sendError(res, "Ya hay votos, no puedes cambiarla", 403);
+      }
+
       if (await postService.update(postId, { text })) {
         return sendSuccess(res, true);
       }
@@ -177,13 +182,13 @@ class PostController {
       const isOwner = query.data.user_id === userId;
       if (!isOwner) return sendError(res, "Este post no es tuyo", 403);
 
-      const content = query.data.content[0];
+      const content = getContent(query.data);
 
-      if (content?.type === "image") {
+      if (content.type === "image") {
         await files.deleteFile(content.data.url, "images");
       }
 
-      if (content?.type === "clip" && content.data.image) {
+      if (content.type === "clip" && content.data.image) {
         await files.deleteFile(content.data.image, "images");
       }
 

@@ -17,6 +17,16 @@ class SocialService {
     return error ? false : true;
   }
 
+  async vote(id_user: string, id_post: string, option: number) {
+    const { error } = await supabase
+      .from("votes")
+      .upsert([{ id_post, id_user, option }], {
+        onConflict: "id_post,id_user",
+      });
+
+    return !error;
+  }
+
   async follow(id_follower: string, id_followed: string) {
     const data = { id_follower, id_followed };
     const { error } = await supabase.from("follows").insert([data]);

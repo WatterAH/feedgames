@@ -3,6 +3,7 @@ import Imagep from "./contents/Image";
 import MatchPost from "./contents/Match";
 import Art from "./contents/Art";
 import Clip from "./contents/Clip";
+import Poll from "./contents/Poll";
 import { PostInterface } from "@/interfaces/Post";
 import { POSTS_IMAGES_URL } from "@/constants/server";
 
@@ -25,6 +26,7 @@ const Content: React.FC<Props> = ({ post, showText = true }) => {
       {type === "clip" && data && (
         <Clip {...data} image={data.image && POSTS_IMAGES_URL + data.image} />
       )}
+      {type === "poll" && data && <Poll postId={post.id} data={data} />}
     </div>
   );
 };

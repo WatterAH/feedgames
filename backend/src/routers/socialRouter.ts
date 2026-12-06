@@ -8,6 +8,7 @@ interactionRouter.use(authValidator.required);
 
 interactionRouter.post("/interact/:type", socialController.interact);
 interactionRouter.delete("/unInteract/:type/", socialController.uninteract);
+interactionRouter.post("/vote", socialController.vote);
 interactionRouter.post("/follow", socialController.follow);
 interactionRouter.delete("/unFollow", socialController.unfollow);
 

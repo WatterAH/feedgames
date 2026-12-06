@@ -4,6 +4,8 @@ import postService from "../service/postService";
 import socialService from "../service/socialService";
 import { Request, Response } from "express";
 import { sendError, sendSuccess } from "../libs/responseHandler";
+import { isOpen } from "../libs/polls";
+import { getContent, processPoll } from "../libs/server";
 
 const translator = shortUUID();
 
@@ -51,6 +53,39 @@ class InteractionController {
       await socialService.uninteract(id_user, id_post, type);
 
       return sendSuccess(res, "OK");
+    } catch (error: any) {
+      return sendError(res, error.message, 500);
+    }
+  }
+
+  async vote(req: Request, res: Response) {
+    try {
+      const { postId, option } = req.body;
+      const id_user: string = res.locals.userId;
+
+      const id_post = translator.toUUID(postId);
+
+      const post = await postService.find(id_post);
+      if (post.error) return sendError(res, post.error.message, 400);
+      if (!post.data) return sendError(res, "Not found", 404);
+
+      const { type, data: poll } = getContent(post.data);
+      if (type !== "poll") return sendError(res, "Not a poll", 400);
+      if (!isOpen(poll)) return sendError(res, "Esta encuesta ya terminó", 403);
+
+      const isOption = Number.isInteger(option) && option in poll.options;
+      if (!isOption) return sendError(res, "Invalid option", 400);
+
+      if (await socialService.vote(id_user, id_post, option)) {
+        const others = post.data.votes.filter(
+          (vote) => vote.id_user !== id_user,
+        );
+        const votes = [...others, { id_user, option }];
+
+        return sendSuccess(res, processPoll(poll, votes, id_user));
+      }
+
+      return sendError(res, "No se pudo guardar tu voto", 400);
     } catch (error: any) {
       return sendError(res, error.message, 500);
     }

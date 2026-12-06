@@ -87,7 +87,8 @@ if (!isOwner) return sendError(res, "Este post no es tuyo", 403);
 ```
 
 - Al guardar se destructuran los campos permitidos. Nunca se pasa `req.body` entero al servicio.
-- El contenido de un post se arma con `buildContent`. De una partida el cliente solo manda el `matchId`; las estadísticas salen de Riot con la cuenta de la sesión. De un clip solo manda el enlace; el servidor nunca hace `fetch` a ese enlace, sino a una dirección que arma con el ID.
+- El contenido de un post se arma con `buildContent`. De una partida el cliente solo manda el `matchId`; las estadísticas salen de Riot con la cuenta de la sesión. De un clip solo manda el enlace; el servidor nunca hace `fetch` a ese enlace, sino a una dirección que arma con el ID. De una encuesta manda las opciones y los días; el servidor calcula cuándo termina.
+- Quién votó qué nunca sale del servidor, y los resultados solo se mandan a quien ya votó o cuando la encuesta terminó. De eso se encarga `processPoll`.
 - Cada tipo de token tiene su propio campo: `id` para la sesión, `userId` para recuperar la contraseña y `linkId` para vincular Riot. Así uno no sirve en lugar de otro.
 - Una ruta privada nueva se agrega a `tests/auth.test.ts`. Se corren con `npm test`.
 

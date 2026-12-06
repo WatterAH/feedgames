@@ -1,5 +1,6 @@
 import request from "@/lib/request";
 import { Interaction } from "@/interfaces/Post";
+import { Poll } from "@/interfaces/Poll";
 
 const URL = process.env.NEXT_PUBLIC_SERVER_HOST;
 
@@ -12,6 +13,10 @@ class InteractionRouter {
 
   async uninteract(type: "liked" | "saved", userId: string, postId: string) {
     request.delete(`${this.url}/unInteract/${type}`, { userId, postId });
+  }
+
+  async vote(postId: string, option: number): Promise<Poll> {
+    return request.post(`${this.url}/vote`, JSON.stringify({ postId, option }));
   }
 
   async follow(followerId: string, followedId: string) {

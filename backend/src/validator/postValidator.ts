@@ -20,6 +20,19 @@ const isClip = (data: any) => {
   return typeof url === "string" && parseClip(url) !== null;
 };
 
+const isPoll = (data: any) => {
+  const { options, days } = data ?? {};
+  if (![1, 3, 7].includes(days)) return false;
+  if (!Array.isArray(options)) return false;
+  if (options.length < 2 || options.length > 4) return false;
+  if (options.some((option) => typeof option !== "string")) return false;
+
+  const texts = options.map((option) => option.trim().toLowerCase());
+  const isUnique = new Set(texts).size === texts.length;
+
+  return isUnique && texts.every((text) => text && text.length <= 40);
+};
+
 class PostValidator {
   post(req: Request, res: Response, next: NextFunction) {
     let { text, content } = req.body;
@@ -54,6 +67,14 @@ class PostValidator {
 
     if (content?.type === "clip" && !isClip(content.data)) {
       return sendError(res, "Pega un clip de Medal, Twitch o YouTube!", 400);
+    }
+
+    if (content?.type === "poll" && !text.trim()) {
+      return sendError(res, "Escribe la pregunta de tu encuesta!", 400);
+    }
+
+    if (content?.type === "poll" && !isPoll(content.data)) {
+      return sendError(res, "Tu encuesta no es válida!", 400);
     }
 
     if (image) {

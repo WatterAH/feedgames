@@ -1,7 +1,7 @@
 import { User } from "./User";
 
 export type ContentTypes =
-  "image" | "valorant" | "pixelart" | "clip" | "textonly";
+  "image" | "valorant" | "pixelart" | "clip" | "poll" | "textonly";
 
 export interface PostContent {
   type: ContentTypes;
@@ -14,6 +14,11 @@ export interface Likes {
 
 export interface Saves {
   id_user: string;
+}
+
+export interface Vote {
+  id_user: string;
+  option: number;
 }
 
 export interface Comments {
@@ -33,6 +38,7 @@ export interface PostInterface {
   publicUrl: string | null;
   liked: Likes[];
   saved: Saves[];
+  votes: Vote[];
   responsed: { count: number }[];
   responses: PostInterface[];
   isCommented: boolean;

@@ -1,5 +1,6 @@
 import React from "react";
 import ImagePreview from "../image/ImagePreview";
+import PollPreview from "../poll/PollPreview";
 import MatchPost from "@/components/Post/contents/Match";
 import { X } from "lucide-react";
 import Art from "@/components/Post/contents/Art";
@@ -18,6 +19,7 @@ const Preview: React.FC<Props> = ({ content, setContent }) => {
     if (content.type == "valorant") return <MatchPost stats={content.data} />;
     if (content.type == "pixelart") return <Art {...content.data} />;
     if (content.type === "clip") return <Clip {...content.data} />;
+    if (content.type === "poll") return <PollPreview {...content.data} />;
   };
 
   return (

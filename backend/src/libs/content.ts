@@ -1,5 +1,6 @@
 import files from "./files";
 import { parseClip } from "./clips";
+import { createPoll } from "./polls";
 import clipService from "../service/clipService";
 import userService from "../service/userService";
 import ValService from "../service/valService";
@@ -50,6 +51,10 @@ export const buildContent = async (
     }
     case "clip":
       return buildClip(content.data.url);
+    case "poll": {
+      const { options, days } = content.data;
+      return { type: "poll", data: createPoll(options, days) };
+    }
     default:
       return { type: "textonly", data: null };
   }

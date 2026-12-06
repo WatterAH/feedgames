@@ -48,3 +48,17 @@ export const interval = (
 
   return "hace unos segundos";
 };
+
+export const timeLeft = (endDate: string) => {
+  const minutes = Math.ceil((Date.parse(endDate) - Date.now()) / 60000);
+  if (minutes <= 0) return "Terminó";
+  if (minutes === 1) return "Queda 1 minuto";
+  if (minutes < 60) return `Quedan ${minutes} minutos`;
+
+  const hours = Math.ceil(minutes / 60);
+  if (hours === 1) return "Queda 1 hora";
+  if (hours <= 24) return `Quedan ${hours} horas`;
+
+  const days = Math.round(hours / 24);
+  return days === 1 ? "Queda 1 día" : `Quedan ${days} días`;
+};

@@ -6,6 +6,7 @@ import {
   PenSquareIcon,
   User,
   UserPlus,
+  Vote,
 } from "lucide-react";
 
 export const alerts = {
@@ -44,6 +45,12 @@ export const alerts = {
     details:
       "¿Quieres seguir a los mejores jugadores? ¡Sin cuenta no puedes hacerlo! Regístrate y mantén a tus ídolos al alcance de tu dedo en FeedGames.",
     Icon: UserPlus,
+  },
+  cantVote: {
+    to: "votar en encuestas",
+    details:
+      "¡Tu voto puede cambiarlo todo! Pero sin cuenta no cuenta. Únete a FeedGames, elige tu opción y mira qué dicen los demás.",
+    Icon: Vote,
   },
   cantInbox: {
     to: "revisar tu bandeja de entrada",

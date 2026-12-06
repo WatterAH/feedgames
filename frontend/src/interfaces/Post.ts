@@ -1,4 +1,5 @@
 import { Clip, ClipLink } from "./Clip";
+import { Poll, PollDraft } from "./Poll";
 import { defaultUser, User } from "./User";
 import { Match, MatchShowCase } from "./Valorant";
 
@@ -54,6 +55,7 @@ export interface PostInterface {
     | { type: "valorant"; data: MatchShowCase }
     | { type: "pixelart"; data: { gridSize: number; cells: string } }
     | { type: "clip"; data: Clip }
+    | { type: "poll"; data: Poll }
     | { type: "textonly"; data: null };
 }
 
@@ -62,6 +64,7 @@ export type ContentInterface =
   | { type: "valorant"; data: Match }
   | { type: "pixelart"; data: PixelArtProps }
   | { type: "clip"; data: ClipLink }
+  | { type: "poll"; data: PollDraft }
   | { type: "textonly"; data: null };
 
 export type ContentObject = ContentInterface | null;

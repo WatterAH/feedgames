@@ -1,16 +1,59 @@
 import shortUUID from "short-uuid";
-import { PostInterface } from "../interfaces/Post";
+import { isOpen } from "./polls";
+import { Poll } from "../interfaces/Poll";
+import { PostContent, PostInterface, Vote } from "../interfaces/Post";
 import { User } from "../interfaces/User";
 import { Alert } from "../interfaces/Alert";
 
 const translator = shortUUID();
 
+export const getContent = (post: PostInterface): PostContent => {
+  const contents = Array.isArray(post.content) ? post.content : [post.content];
+
+  return contents[0] ?? { type: "textonly", data: null };
+};
+
+export const processPoll = (poll: Poll, votes: Vote[], userId: string) => {
+  const { options, endsAt } = poll;
+
+  const vote = votes.find((vote) => vote.id_user === userId);
+  const showResults = vote !== undefined || !isOpen(poll);
+
+  const results = options.map(
+    (_, i) => votes.filter((vote) => vote.option === i).length,
+  );
+
+  return {
+    options,
+    endsAt,
+    total: votes.length,
+    voted: vote?.option ?? null,
+    results: showResults ? results : null,
+  };
+};
+
+const processContent = (post: PostInterface, userId: string): PostContent => {
+  const { type, data } = getContent(post);
+  if (type !== "poll") return { type, data };
+
+  return { type, data: processPoll(data, post.votes ?? [], userId) };
+};
+
 export const processPost = (post: PostInterface, userId: string) => {
-  const { id, liked, saved, content, user, responsed, user_id, ...rest } = post;
+  const {
+    id,
+    liked,
+    saved,
+    votes,
+    content,
+    user,
+    responsed,
+    user_id,
+    ...rest
+  } = post;
   const { followers, id: userIdInPost, ...userRest } = user;
 
   const userIdParsed = translator.fromUUID(user_id);
-  const contents = Array.isArray(content) ? content : [content];
 
   return {
     id: translator.fromUUID(id),
@@ -21,7 +64,7 @@ export const processPost = (post: PostInterface, userId: string) => {
       ...userRest,
     },
     responsed: responsed[0].count,
-    content: contents[0] ?? { type: "textonly", data: null },
+    content: processContent(post, userId),
     liked: liked.length,
     isLiked: liked.some((like: any) => like.id_user == userId),
     saved: saved.length,

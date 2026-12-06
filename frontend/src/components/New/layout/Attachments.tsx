@@ -2,6 +2,7 @@ import React from "react";
 import ImageInput from "../image/ImageInput";
 import Canvas from "../pixels/Canvas";
 import ClipInput from "../clip/ClipInput";
+import PollInput from "../poll/PollInput";
 import MatchInput from "../valorant/MatchInput";
 import { ContentObject } from "@/interfaces/Post";
 
@@ -15,6 +16,7 @@ const Attachments: React.FC<Props> = ({ setContent }) => {
       <ImageInput setContent={setContent} />
       <Canvas setContent={setContent} />
       <ClipInput setContent={setContent} />
+      <PollInput setContent={setContent} />
       <MatchInput setContent={setContent} />
     </div>
   );

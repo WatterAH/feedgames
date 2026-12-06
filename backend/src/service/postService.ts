@@ -5,7 +5,7 @@ import { PostgrestError } from "@supabase/supabase-js";
 class PostService {
   private readonly table = "posts" as const;
   private readonly query =
-    "*, liked(id_user), saved(id_user), user:users(id, username, pfp, name, followers:follows!follows_id_followed_fkey(id_follower)), responsed:posts!parentId(count), content(type, data)" as const;
+    "*, liked(id_user), saved(id_user), votes(id_user, option), user:users(id, username, pfp, name, followers:follows!follows_id_followed_fkey(id_follower)), responsed:posts!parentId(count), content(type, data)" as const;
 
   async list(
     limit: number,

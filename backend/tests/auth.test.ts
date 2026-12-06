@@ -131,6 +131,7 @@ describe("session", () => {
     ["GET", `/alerts/hasUnreadAlerts/${owner}`],
     ["POST", "/social/interact/liked"],
     ["DELETE", "/social/unInteract/liked"],
+    ["POST", "/social/vote"],
     ["POST", "/social/follow"],
     ["DELETE", "/social/unFollow"],
     ["GET", "/val/auth"],
@@ -757,6 +758,145 @@ describe("clips", () => {
     }
     assert.equal(remove.mock.callCount(), 1);
     assert.deepEqual(remove.mock.calls[0].arguments, ["f1", "images"]);
+  });
+});
+
+describe("polls", () => {
+  const hour = 60 * 60 * 1000;
+  const later = new Date(Date.now() + hour).toISOString();
+  const before = new Date(Date.now() - hour).toISOString();
+
+  const options = ["Jett", "Reyna", "Sage"];
+  const votes = [
+    { id_user: strangerId, option: 1 },
+    { id_user: resourceId, option: 1 },
+  ];
+
+  const poll = (endsAt: string, extra = {}) => ({
+    ...post,
+    content: [{ type: "poll", data: { options, endsAt } }],
+    votes,
+    ...extra,
+  });
+
+  const vote = (option: any, token = ownerToken) =>
+    call("POST", "/social/vote", token, { postId: resource, option });
+
+  const mockVote = (data: any) => {
+    mock.method(postService, "find", ok(data));
+    return mock.method(socialService, "vote", async () => true);
+  };
+
+  it("sets the end date and drops extra fields", async () => {
+    const { content } = mockPosts();
+
+    const data = { options: [" Jett ", "Reyna"], days: 3, endsAt: before };
+    const res = await share({ type: "poll", data }, ownerToken);
+    assert.equal(res.status, 200);
+
+    const [, saved]: any[] = content.mock.calls[0].arguments;
+    assert.deepEqual(Object.keys(saved.data), ["options", "endsAt"]);
+    assert.deepEqual(saved.data.options, ["Jett", "Reyna"]);
+
+    const left = Date.parse(saved.data.endsAt) - Date.now();
+    assert.ok(Math.abs(left - 72 * hour) < 10_000);
+    assert.equal(res.data.content.data.total, 0);
+  });
+
+  it("rejects broken polls before saving", async () => {
+    const { create } = mockPosts();
+
+    const broken = [
+      null,
+      { options, days: 2 },
+      { options, days: "3" },
+      { options: "ab", days: 1 },
+      { options: ["a"], days: 1 },
+      { options: ["a", "b", "c", "d", "e"], days: 1 },
+      { options: ["a", " "], days: 1 },
+      { options: ["a", " A "], days: 1 },
+      { options: ["a", 1], days: 1 },
+      { options: ["a", "b".repeat(41)], days: 1 },
+    ];
+    for (const data of broken) {
+      const res = await share({ type: "poll", data }, ownerToken);
+      assert.equal(res.status, 400);
+    }
+
+    const body = new FormData();
+    const content = { type: "poll", data: { options, days: 1 } };
+    body.append("text", " ");
+    body.append("content", JSON.stringify(content));
+    const silent = await call("POST", "/posts", ownerToken, body);
+    assert.equal(silent.status, 400);
+    assert.equal(create.mock.callCount(), 0);
+  });
+
+  it("hides the results until you vote or it ends", async () => {
+    const path = "/posts/list/feed?page=0&limit=10";
+    const read = async (token?: string) => {
+      const res = await call("GET", path, token);
+      assert.equal(res.data[0].votes, undefined);
+      assert.ok(!JSON.stringify(res.data).includes(strangerId));
+
+      const { total, voted, results } = res.data[0].content.data;
+      return [total, voted, results];
+    };
+
+    const list = mock.method(postService, "list", ok([poll(later)]));
+    assert.deepEqual(await read(), [2, null, null]);
+    assert.deepEqual(await read(ownerToken), [2, null, null]);
+    assert.deepEqual(await read(strangerToken), [2, 1, [0, 2, 0]]);
+
+    list.mock.restore();
+    mock.method(postService, "list", ok([poll(before)]));
+    assert.deepEqual(await read(), [2, null, [0, 2, 0]]);
+  });
+
+  it("votes as the session user and lets them change it", async () => {
+    const save = mockVote(poll(later));
+
+    const first = await vote(0);
+    assert.equal(first.status, 200);
+    assert.deepEqual(first.data.results, [1, 2, 0]);
+    assert.deepEqual(save.mock.calls[0].arguments, [ownerId, resourceId, 0]);
+
+    const changed = await vote(2, strangerToken);
+    assert.deepEqual([changed.data.total, changed.data.voted], [2, 2]);
+    assert.deepEqual(changed.data.results, [0, 1, 1]);
+  });
+
+  it("rejects votes that do not count", async () => {
+    const open = mockVote(poll(later));
+    for (const option of [3, -1, 0.5, "0", "length", null, undefined]) {
+      const res = await vote(option);
+      assert.equal(res.status, 400);
+    }
+    assert.equal(open.mock.callCount(), 0);
+
+    mock.restoreAll();
+    const closed = mockVote(poll(before));
+    assert.equal((await vote(0)).status, 403);
+    assert.equal(closed.mock.callCount(), 0);
+
+    mock.restoreAll();
+    const other = mockVote(post);
+    assert.equal((await vote(0)).status, 400);
+    assert.equal(other.mock.callCount(), 0);
+  });
+
+  it("cannot be edited once someone voted", async () => {
+    const update = mock.method(postService, "update", async () => true);
+    const edit = () =>
+      call("PUT", `/posts/${resource}`, ownerToken, { text: "wp" });
+
+    const find = mock.method(postService, "find", ok(poll(later)));
+    assert.equal((await edit()).status, 403);
+    assert.equal(update.mock.callCount(), 0);
+
+    find.mock.restore();
+    mock.method(postService, "find", ok(poll(later, { votes: [] })));
+    assert.equal((await edit()).status, 200);
   });
 });
 
