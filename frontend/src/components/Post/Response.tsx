@@ -2,8 +2,7 @@ import React, { useState } from "react";
 import Header from "../New/layout/Header";
 import TextArea from "../New/TextArea";
 import Preview from "../New/layout/Preview";
-import ImageInput from "../New/image/ImageInput";
-import ClipInput from "../New/clip/ClipInput";
+import Attachments from "../New/layout/Attachments";
 import Content from "./Content";
 import { useUser } from "@/context/AuthContext";
 import { ContentObject, PostInterface } from "@/interfaces/Post";
@@ -31,6 +30,8 @@ const Response: React.FC<Props> = ({ open, setOpen, data, parentId }) => {
     toast.promise(postRouter.create(user.id, text, content, parentId), {
       loading: "Publicando...",
       success: () => {
+        setText("");
+        setContent(null);
         return "Publicado";
       },
       error: (err) => err.message,
@@ -68,10 +69,7 @@ const Response: React.FC<Props> = ({ open, setOpen, data, parentId }) => {
                   placeholder={`Responde a ${userData.username}`}
                 />
                 <Preview content={content} setContent={setContent} />
-                <div className="flex gap-x-3">
-                  <ImageInput setContent={setContent} />
-                  <ClipInput setContent={setContent} />
-                </div>
+                <Attachments setContent={setContent} />
               </div>
             </Header>
           </div>
