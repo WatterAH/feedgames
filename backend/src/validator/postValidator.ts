@@ -1,4 +1,5 @@
 import { NextFunction, Request, Response } from "express";
+import { parseClip } from "../libs/clips";
 import { sendError } from "../libs/responseHandler";
 
 const isArt = (data: any) => {
@@ -12,6 +13,11 @@ const isArt = (data: any) => {
 const isMatch = (data: any) => {
   const { matchId } = data ?? {};
   return typeof matchId === "string" && /^[\w-]+$/.test(matchId);
+};
+
+const isClip = (data: any) => {
+  const { url } = data ?? {};
+  return typeof url === "string" && parseClip(url) !== null;
 };
 
 class PostValidator {
@@ -44,6 +50,10 @@ class PostValidator {
 
     if (content?.type === "pixelart" && !isArt(content.data)) {
       return sendError(res, "Tu dibujo no es válido!", 400);
+    }
+
+    if (content?.type === "clip" && !isClip(content.data)) {
+      return sendError(res, "Pega un clip de Medal, Twitch o YouTube!", 400);
     }
 
     if (image) {

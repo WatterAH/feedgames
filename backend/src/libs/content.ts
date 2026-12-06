@@ -1,4 +1,6 @@
 import files from "./files";
+import { parseClip } from "./clips";
+import clipService from "../service/clipService";
 import userService from "../service/userService";
 import ValService from "../service/valService";
 import { PostContent } from "../interfaces/Post";
@@ -20,6 +22,17 @@ const buildMatch = async (
   return { type: "valorant", data };
 };
 
+const buildClip = async (url: string): Promise<PostContent | null> => {
+  const clip = parseClip(url);
+  if (!clip) return null;
+
+  const thumbnail = await clipService.find(clip);
+  if (!thumbnail) return null;
+
+  const image = await files.uploadThumbnail(thumbnail);
+  return { type: "clip", data: { ...clip, image } };
+};
+
 export const buildContent = async (
   content: PostContent | null,
   image: Express.Multer.File | undefined,
@@ -35,6 +48,8 @@ export const buildContent = async (
       const { gridSize, cells } = content.data;
       return { type: "pixelart", data: { gridSize, cells } };
     }
+    case "clip":
+      return buildClip(content.data.url);
     default:
       return { type: "textonly", data: null };
   }

@@ -5,6 +5,8 @@ import shortUUID from "short-uuid";
 import { AddressInfo } from "node:net";
 import { after, afterEach, before, describe, it, mock } from "node:test";
 import { io, server } from "../src/server";
+import files from "../src/libs/files";
+import { parseClip } from "../src/libs/clips";
 import { createAccessToken, validateToken } from "../src/libs/token";
 import alertService from "../src/service/alertService";
 import inboxService from "../src/service/inboxService";
@@ -73,6 +75,21 @@ const call = async (
   const { data } = isJson ? await res.json() : { data: null };
 
   return { status: res.status, data, location: res.headers.get("location") };
+};
+
+const share = (content: any, token: string) => {
+  const body = new FormData();
+  body.append("text", "gg");
+  body.append("content", JSON.stringify(content));
+
+  return call("POST", "/posts", token, body);
+};
+
+const mockPosts = () => {
+  const create = mock.method(postService, "create", ok({ ...post }));
+  const content = mock.method(postService, "content", async () => true);
+
+  return { create, content };
 };
 
 before(async () => {
@@ -457,21 +474,6 @@ describe("matches", () => {
     return urls;
   };
 
-  const share = (content: any, token: string) => {
-    const body = new FormData();
-    body.append("text", "gg");
-    body.append("content", JSON.stringify(content));
-
-    return call("POST", "/posts", token, body);
-  };
-
-  const mockPosts = () => {
-    const create = mock.method(postService, "create", ok({ ...post }));
-    const content = mock.method(postService, "content", async () => true);
-
-    return { create, content };
-  };
-
   it("lists the session user's matches and skips the ones that fail", async () => {
     mock.method(userService, "find", ok({ ...user, riotId }));
     const history = [
@@ -588,6 +590,154 @@ describe("matches", () => {
     const res = await call("GET", "/posts/list/feed?page=0&limit=10");
     assert.equal(res.status, 200);
     assert.deepEqual(res.data[0].content, { type: "textonly", data: null });
+  });
+});
+
+describe("clips", () => {
+  const twitchId = "BraveTiger-a_1";
+  const twitch = { provider: "twitch", id: twitchId };
+  const medal = { provider: "medal", id: "m1" };
+  const youtube = { provider: "youtube", id: "y-1" };
+
+  const thumbnail = "https://cdn.test/480x272.jpg";
+  const medalClip = {
+    type: "clip",
+    data: { url: "https://medal.tv/games/valorant/clips/m1?invite=x" },
+  };
+
+  const mockSites = (pages: Record<string, () => Response>) => {
+    const urls: string[] = [];
+    const realFetch = globalThis.fetch;
+
+    mock.method(globalThis, "fetch", async (input: any, init: any) => {
+      const path = String(input);
+      if (path.startsWith(url)) return realFetch(input, init);
+
+      urls.push(path);
+      const host = new URL(path).host;
+      return pages[host]?.() ?? new Response(null, { status: 404 });
+    });
+
+    return urls;
+  };
+
+  const oembed = () => Response.json({ thumbnail_url: thumbnail });
+  const picture = () =>
+    new Response("jpg", { headers: { "content-type": "image/jpeg" } });
+
+  const mockUpload = (error: any = null) =>
+    mock.method(files, "createFile", async () => ({ filename: "f1", error }));
+
+  it("reads the links of each site", () => {
+    const links: [string, any][] = [
+      [medalClip.data.url, medal],
+      [`https://clips.twitch.tv/${twitchId}`, twitch],
+      [`https://www.twitch.tv/sam/clip/${twitchId}?filter=clips`, twitch],
+      [`https://m.twitch.tv/sam/clip/${twitchId}`, twitch],
+      ["https://www.youtube.com/watch?v=y-1&t=10", youtube],
+      ["https://youtu.be/y-1?si=x", youtube],
+      ["https://youtube.com/shorts/y-1", youtube],
+      ["https://www.twitch.tv/sam", null],
+      ["https://www.youtube.com/playlist?list=y-1", null],
+      ["https://medal.tv.fake.com/games/valorant/clips/m1", null],
+      ["https://medal.tv/games/valorant/clips/..%2F..", null],
+    ];
+
+    for (const [link, clip] of links) assert.deepEqual(parseClip(link), clip);
+  });
+
+  it("saves the clip with its own copy of the thumbnail", async () => {
+    const { content } = mockPosts();
+    const upload = mockUpload();
+    const urls = mockSites({ "medal.tv": oembed, "cdn.test": picture });
+
+    const data = { ...medalClip.data, provider: "youtube", image: "stolen" };
+    const res = await share({ type: "clip", data }, ownerToken);
+    assert.equal(res.status, 200);
+
+    const saved = { type: "clip", data: { ...medal, image: "f1" } };
+    assert.deepEqual(res.data.content, saved);
+    assert.deepEqual(content.mock.calls[0].arguments, [resourceId, saved]);
+
+    const [image, folder]: any[] = upload.mock.calls[0].arguments;
+    assert.deepEqual([image.mimetype, folder], ["image/jpeg", "images"]);
+    assert.ok(urls.every((path) => !path.includes("invite")));
+  });
+
+  it("finds Twitch thumbnails inside the page", async () => {
+    const { content } = mockPosts();
+    mockUpload();
+    const images = ["https://cdn.test/86x45.jpg", thumbnail];
+    const page = `<script>{"thumbnailUrl":${JSON.stringify(images)}}</script>`;
+    const urls = mockSites({
+      "www.twitch.tv": () => new Response(page),
+      "cdn.test": picture,
+    });
+
+    const data = { url: `https://clips.twitch.tv/${twitchId}` };
+    const res = await share({ type: "clip", data }, ownerToken);
+    assert.equal(res.status, 200);
+    assert.equal(urls[1], thumbnail);
+    assert.equal(content.mock.callCount(), 1);
+  });
+
+  it("publishes without a picture when the thumbnail fails", async () => {
+    const html = () => Response.json({});
+    const saved = { type: "clip", data: { ...medal, image: null } };
+
+    mockPosts();
+    const upload = mockUpload();
+    mockSites({ "medal.tv": oembed, "cdn.test": html });
+    const broken = await share(medalClip, ownerToken);
+    assert.deepEqual(broken.data.content, saved);
+    assert.equal(upload.mock.callCount(), 0);
+
+    mock.restoreAll();
+    mockPosts();
+    mockUpload(new Error("full"));
+    mockSites({ "medal.tv": oembed, "cdn.test": picture });
+    const full = await share(medalClip, ownerToken);
+    assert.deepEqual(full.data.content, saved);
+  });
+
+  it("does not publish clips that do not exist", async () => {
+    const { create } = mockPosts();
+    mockSites({});
+
+    const res = await share(medalClip, ownerToken);
+    assert.equal(res.status, 502);
+    assert.equal(create.mock.callCount(), 0);
+  });
+
+  it("rejects other links without visiting them", async () => {
+    const { create } = mockPosts();
+    const urls = mockSites({});
+
+    const broken = [null, {}, { url: 1 }, { url: "http://127.0.0.1/admin" }];
+    for (const data of broken) {
+      const res = await share({ type: "clip", data }, ownerToken);
+      assert.equal(res.status, 400);
+    }
+    assert.equal(create.mock.callCount(), 0);
+    assert.equal(urls.length, 0);
+  });
+
+  it("deletes the thumbnail with the post", async () => {
+    mock.method(postService, "delete", async () => true);
+    const remove = mock.method(files, "deleteFile", async () => ({
+      error: null,
+    }));
+
+    for (const image of ["f1", null]) {
+      const content = [{ type: "clip", data: { ...medal, image } }];
+      const find = mock.method(postService, "find", ok({ ...post, content }));
+
+      const res = await call("DELETE", `/posts/${resource}`, ownerToken);
+      assert.equal(res.status, 200);
+      find.mock.restore();
+    }
+    assert.equal(remove.mock.callCount(), 1);
+    assert.deepEqual(remove.mock.calls[0].arguments, ["f1", "images"]);
   });
 });
 

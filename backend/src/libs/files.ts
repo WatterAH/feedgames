@@ -1,9 +1,10 @@
 import { v4 as uuidv4 } from "uuid";
 import { supabase } from "../middlewares/connection";
+import clipService from "../service/clipService";
 import userService from "../service/userService";
 
 type FolderName = "pfp" | "images";
-type Image = {
+export type Image = {
   mimetype: string;
   buffer: Buffer;
 };
@@ -40,6 +41,14 @@ class Files {
       throw new Error("Error al subir la imagen");
     }
     return filename;
+  }
+
+  async uploadThumbnail(url: string): Promise<string | null> {
+    const image = await clipService.download(url);
+    if (!image) return null;
+
+    const { filename, error } = await this.createFile(image, "images");
+    return error ? null : filename;
   }
 
   async updateProfilePicture(

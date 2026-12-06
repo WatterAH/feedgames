@@ -103,7 +103,10 @@ class PostController {
       rawContent = JSON.parse(rawContent);
 
       const content = await buildContent(rawContent, image, user_id);
-      if (!content) return sendError(res, "No pudimos cargar tu partida", 502);
+      if (!content) {
+        const name = rawContent.type === "clip" ? "clip" : "partida";
+        return sendError(res, `No pudimos cargar tu ${name}`, 502);
+      }
 
       const data = { user_id, text, parentId };
       const post = await postService.create(data);
@@ -174,8 +177,14 @@ class PostController {
       const isOwner = query.data.user_id === userId;
       if (!isOwner) return sendError(res, "Este post no es tuyo", 403);
 
-      if (query.data.content[0]?.type === "image") {
-        await files.deleteFile(query.data.content[0].data.url, "images");
+      const content = query.data.content[0];
+
+      if (content?.type === "image") {
+        await files.deleteFile(content.data.url, "images");
+      }
+
+      if (content?.type === "clip" && content.data.image) {
+        await files.deleteFile(content.data.image, "images");
       }
 
       if (await postService.delete(postId)) {
