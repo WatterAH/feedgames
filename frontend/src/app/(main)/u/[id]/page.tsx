@@ -1,4 +1,4 @@
-import { getUserCookie } from "@/lib/client";
+import { getSession } from "@/lib/client";
 import { defaultUser } from "@/interfaces/User";
 import ProfilePage from "@/components/Layout/ProfilePage";
 import userRouter from "@/routes/profile";
@@ -64,10 +64,10 @@ export default async function Page({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const userId = await getUserCookie();
+  const { userId, token } = await getSession();
 
   try {
-    const user = await userRouter.find(id, userId);
+    const user = await userRouter.find(id, userId, token);
     if (!user) throw new Error("User not found");
     return <ProfilePage {...user} />;
   } catch (error) {

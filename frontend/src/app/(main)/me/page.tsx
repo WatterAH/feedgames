@@ -1,11 +1,11 @@
 import { Metadata } from "next";
 import MyPage from "./MyPage";
-import { getUserCookie } from "@/lib/client";
+import { getSession } from "@/lib/client";
 import userRouter from "@/routes/profile";
 import { defaultUser } from "@/interfaces/User";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const userId = await getUserCookie();
+  const { userId } = await getSession();
 
   try {
     const user = await userRouter.find(userId, "");
@@ -55,10 +55,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Page() {
-  const userId = await getUserCookie();
+  const { userId, token } = await getSession();
 
   try {
-    const data = await userRouter.find(userId, "");
+    const data = await userRouter.find(userId, userId, token);
     return <MyPage {...data} />;
   } catch (error) {
     return <MyPage error={true} {...defaultUser} />;

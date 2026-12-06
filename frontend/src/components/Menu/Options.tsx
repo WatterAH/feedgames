@@ -33,7 +33,7 @@ const Options: React.FC<Props> = ({ appearanceCallback }) => {
   const [_c, _s, removeCookie] = useCookies();
 
   function exitHadler() {
-    removeCookie("token");
+    removeCookie("token", { path: "/" });
     logout();
     router.push("/login");
   }

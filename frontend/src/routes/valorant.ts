@@ -6,8 +6,8 @@ const URL = process.env.NEXT_PUBLIC_SERVER_HOST;
 class ValRouter {
   private url = `${URL}/val`;
 
-  async auth(userId: string): Promise<string> {
-    return request.get(`${this.url}/auth/${userId}`);
+  async auth(): Promise<string> {
+    return request.get(`${this.url}/auth`);
   }
 
   async unlink(userId: string): Promise<{ user: User; token: string }> {

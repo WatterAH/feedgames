@@ -21,6 +21,7 @@ export const useRiotToken = () => {
       login(userData);
 
       setCookie("token", token, {
+        path: "/",
         expires: getExpirationDate(),
       });
 

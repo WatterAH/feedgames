@@ -55,6 +55,7 @@ export const useRegister = () => {
         const { user, token } = data;
         login(user);
         setCookie("token", token, {
+          path: "/",
           expires: getExpirationDate(),
         });
         toast.success(`Bienvenido ${user.username}`);
@@ -86,7 +87,7 @@ export const useToken = () => {
       try {
         const data = await userRouter.refresh(cookies.token);
         const { user } = data;
-        connectSocket(URL, user.id);
+        connectSocket(URL, user.id, cookies.token);
         login(user);
         return;
       } catch (_error) {

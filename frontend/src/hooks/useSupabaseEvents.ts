@@ -36,13 +36,13 @@ const handleAlert = async (
   dispatch: AppDispatch,
 ) => {
   const { new: alert } = payload;
+  if (alert.receiver_id !== translator.toUUID(userId)) return;
+
   const newAlert = await alertRouter.find(alert.id);
 
-  if (newAlert.receiver_id === translator.toUUID(userId)) {
-    dispatch(addAlert(newAlert));
-    dispatch(setNewAlert(true));
-    toast("Tienes nuevas notificaciones");
-  }
+  dispatch(addAlert(newAlert));
+  dispatch(setNewAlert(true));
+  toast("Tienes nuevas notificaciones");
 };
 
 export const subscribeToAlerts = (userId: string) => {

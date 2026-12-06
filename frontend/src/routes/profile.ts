@@ -5,8 +5,8 @@ const URL = process.env.NEXT_PUBLIC_SERVER_HOST;
 class UserRouter {
   private url = `${URL}/users`;
 
-  async find(id: string, userId: string): Promise<User> {
-    return request.get(`${this.url}/${id}?requestId=${userId}`);
+  async find(id: string, userId: string, token?: string): Promise<User> {
+    return request.get(`${this.url}/${id}?requestId=${userId}`, token);
   }
 
   async create(user: Partial<User>): Promise<{ user: User; token: string }> {

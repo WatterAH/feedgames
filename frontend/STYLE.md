@@ -125,8 +125,8 @@ const handleOpen = (e: React.MouseEvent<HTMLButtonElement>) => {
 class PartyRouter {
   private url = `${URL}/parties`;
 
-  find(partyId: string, userId: string): Promise<Party> {
-    return request.get(`${this.url}/${partyId}?userId=${userId}`);
+  find(partyId: string, userId: string, token?: string): Promise<Party> {
+    return request.get(`${this.url}/${partyId}?userId=${userId}`, token);
   }
 }
 
@@ -135,7 +135,7 @@ const partyRouter = new PartyRouter();
 export default partyRouter;
 ```
 
-Un componente nunca hace `fetch` directo.
+Un componente nunca hace `fetch` directo: `request` agrega el token de la sesión. En el navegador lo lee de la cookie; las páginas de servidor lo sacan de `getSession()` y lo pasan como último argumento.
 
 **Hooks.** Estado separado para datos, `loading`, `error`, `hasMore` y `page`. La carga va en un `useCallback` con `try/catch/finally`, y devuelven un objeto:
 
@@ -201,6 +201,5 @@ No lo repitas en código nuevo:
 - Erratas en nombres: `exitHadler`, `matchesLenght`, `Appareance`, `createed_at`.
 - Hooks sin prefijo `use`, como `subscribeToAlerts`.
 - Componentes definidos dentro de otro componente (`RenderContent`): React los vuelve a montar en cada render.
-- `routes/search.ts`, que todavía usa `fetch` directo en lugar de `request`.
 - El encabezado de los diálogos (cerrar, título, confirmar) copiado en cada uno.
 - URLs de Supabase y del servidor escritas a mano dentro de componentes.

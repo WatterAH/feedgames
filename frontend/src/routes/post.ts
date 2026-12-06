@@ -17,8 +17,12 @@ class PostRouter {
     );
   }
 
-  async find(id: string, userId: string): Promise<PostInterface> {
-    return request.get(`${this.url}/${id}?userId=${userId}`);
+  async find(
+    id: string,
+    userId: string,
+    token?: string,
+  ): Promise<PostInterface> {
+    return request.get(`${this.url}/${id}?userId=${userId}`, token);
   }
 
   async create(

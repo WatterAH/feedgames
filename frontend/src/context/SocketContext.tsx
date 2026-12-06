@@ -10,7 +10,7 @@ import React, {
 interface SocketContextProps {
   socket: Socket | null;
   onlineUsers: string[];
-  connectSocket: (url: string, userId: string) => void;
+  connectSocket: (url: string, userId: string, token: string) => void;
   disconnectSocket: () => void;
 }
 
@@ -29,8 +29,11 @@ export const SocketProvider: React.FC<{ children: ReactNode }> = ({
   const [socket, setSocket] = useState<Socket | null>(null);
   const [onlineUsers, setOnlineUsers] = useState<string[]>([]);
 
-  const connectSocket = (url: string, userId: string) => {
+  const connectSocket = (url: string, userId: string, token: string) => {
     const newSocket = io(url, {
+      auth: {
+        token,
+      },
       query: {
         userId,
       },

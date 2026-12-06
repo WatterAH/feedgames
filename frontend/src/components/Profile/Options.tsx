@@ -16,7 +16,6 @@ import { useRouter } from "next/navigation";
 import { useCookies } from "react-cookie";
 import { getExpirationDate } from "@/lib/date";
 import { LogOut, Share, UserRoundCog } from "lucide-react";
-import Link from "next/link";
 import valRouter from "@/routes/valorant";
 
 interface Props {
@@ -30,9 +29,21 @@ const Options: React.FC<Props> = ({ userId }) => {
   const [_c, setCookie, removeCookie] = useCookies();
 
   function exitHadler() {
-    removeCookie("token");
+    removeCookie("token", { path: "/" });
     logout();
     router.push("/login");
+  }
+
+  async function link() {
+    try {
+      BProgress.start();
+      const url = await valRouter.auth();
+
+      window.location.href = url;
+    } catch (_error) {
+      BProgress.done();
+      toast.error("Error al vincular la cuenta");
+    }
   }
 
   async function unlink() {
@@ -42,6 +53,7 @@ const Options: React.FC<Props> = ({ userId }) => {
 
       login(data.user);
       setCookie("token", data.token, {
+        path: "/",
         expires: getExpirationDate(),
       });
 
@@ -80,17 +92,15 @@ const Options: React.FC<Props> = ({ userId }) => {
                 />
               </DropdownMenuItem>
             ) : (
-              <Link href={`https://craftfeed.fly.dev/val/auth/${user.id}`}>
-                <DropdownMenuItem>
-                  Riot Games
-                  <Image
-                    src="/riot.webp"
-                    alt="riot-games"
-                    width={20}
-                    height={20}
-                  />
-                </DropdownMenuItem>
-              </Link>
+              <DropdownMenuItem onClick={link}>
+                Riot Games
+                <Image
+                  src="/riot.webp"
+                  alt="riot-games"
+                  width={20}
+                  height={20}
+                />
+              </DropdownMenuItem>
             )}
           </DropdownMenuGroup>
         )}

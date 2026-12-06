@@ -19,8 +19,8 @@ class PartyRouter {
     );
   }
 
-  find(partyId: string, userId: string): Promise<Party> {
-    return request.get(`${this.url}/${partyId}?userId=${userId}`);
+  find(partyId: string, userId: string, token?: string): Promise<Party> {
+    return request.get(`${this.url}/${partyId}?userId=${userId}`, token);
   }
 }
 

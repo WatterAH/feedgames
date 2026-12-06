@@ -1,56 +1,28 @@
+import request from "@/lib/request";
 import { PostInterface } from "@/interfaces/Post";
 import { User } from "@/interfaces/User";
 const URL = process.env.NEXT_PUBLIC_SERVER_HOST;
 
 export const getUsers = async (
   searchTerm: string,
-  userId: string
+  userId: string,
 ): Promise<User[]> => {
-  const res = await fetch(
-    `${URL}/search/users?searchTerm=${encodeURIComponent(
-      searchTerm
-    )}&userId=${userId}`
-  );
+  const term = encodeURIComponent(searchTerm);
 
-  const data = await res.json();
-
-  if (data.success == true) {
-    return data.data;
-  } else {
-    throw new Error(data.message);
-  }
+  return request.get(`${URL}/search/users?searchTerm=${term}&userId=${userId}`);
 };
 
 export const getCurrentTerm = async (
   current: string,
-  userId: string
+  userId: string,
 ): Promise<PostInterface[]> => {
-  const res = await fetch(
-    `${URL}/search/posts?searchTerm=${encodeURIComponent(
-      current
-    )}&userId=${encodeURIComponent(userId)}`
-  );
+  const term = encodeURIComponent(current);
 
-  const data = await res.json();
-
-  if (data.success == true) {
-    return data.data;
-  } else {
-    throw new Error(data.message);
-  }
+  return request.get(`${URL}/search/posts?searchTerm=${term}&userId=${userId}`);
 };
 
 export const loadTopLikedPosts = async (
-  userId: string
+  userId: string,
 ): Promise<PostInterface[]> => {
-  const res = await fetch(
-    `${URL}/search/tendency?userId=${encodeURIComponent(userId)}`
-  );
-  const data = await res.json();
-
-  if (data.success == true) {
-    return data.data;
-  } else {
-    throw new Error(data.message);
-  }
+  return request.get(`${URL}/search/tendency?userId=${userId}`);
 };

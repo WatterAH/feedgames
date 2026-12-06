@@ -1,4 +1,4 @@
-import { getUserCookie } from "@/lib/client";
+import { getSession } from "@/lib/client";
 import { defaultPost } from "@/interfaces/Post";
 import PostPage from "@/components/Layout/PostPage";
 import postRouter from "@/routes/post";
@@ -49,10 +49,10 @@ export default async function Page({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const userId = await getUserCookie();
+  const { userId, token } = await getSession();
 
   try {
-    const post = await postRouter.find(id, userId);
+    const post = await postRouter.find(id, userId, token);
     return <PostPage {...post} />;
   } catch (error) {
     return <PostPage error={true} {...defaultPost} />;
