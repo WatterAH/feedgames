@@ -72,7 +72,7 @@ export default async function RootLayout({
     <html lang="en" className="" translate="no">
       <body
         id="body"
-        className={`${pacifico.variable} ${raleway.variable} ${montserrat.variable} ${inter.variable} antialiased duration-500 bg-(--(--foreground)) md:bg-(--background)`}
+        className={`${pacifico.variable} ${raleway.variable} ${montserrat.variable} ${inter.variable} antialiased duration-500 bg-(--foreground) md:bg-(--background)`}
       >
         <Providers assets={assets}>{children}</Providers>
       </body>

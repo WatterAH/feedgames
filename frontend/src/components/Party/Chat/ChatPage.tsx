@@ -55,7 +55,7 @@ const ChatPage: React.FC<Props> = ({ error, ...data }) => {
     <>
       <Title title="Party Chat" />
       <Card />
-      <div className="flex flex-col mx-auto inset-x-0 h-dvh md:h-[90dvh] w-full max-w-2xl pt-20 pb-14 md:pt-3 md:mt-[11dvh] lg:pb-0 z-10 fixed bottom-0 md:bottom-auto">
+      <div className="flex flex-col mx-auto inset-x-0 h-dvh md:h-[90dvh] w-full max-w-2xl pt-20 pb-20 md:pt-3 md:pb-14 md:mt-[11dvh] lg:pb-0 z-10 fixed bottom-0 md:bottom-auto">
         {error ? (
           <Error />
         ) : (

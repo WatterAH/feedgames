@@ -41,7 +41,7 @@ export default function InboxPage() {
     <>
       <Title title="Mensajes" />
       <Card />
-      <div className="w-full max-w-2xl pt-20 pb-14 md:pt-3 md:mt-[11vh] lg:pb-0 z-10">
+      <div className="w-full max-w-2xl pt-20 pb-28 md:pt-3 md:pb-14 md:mt-[11vh] lg:pb-0 z-10">
         <header className="flex w-full items-center gap-3 px-3">
           <div className="flex-1">
             <Search />

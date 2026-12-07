@@ -44,11 +44,11 @@ const Item: React.FC<Props> = ({
 
   return (
     <Link
-      className="relative"
+      className="relative flex-1 md:flex-none"
       href={logged || !blocked ? href : ""}
       onClick={handleClick}
     >
-      <li className="px-4 py-2 rounded-2xl transition-all duration-500 ease-out lg:hover:bg-(--hover) active:scale-75">
+      <li className="flex justify-center items-center h-12 md:h-auto md:px-4 md:py-2 rounded-2xl transition-all duration-500 ease-out lg:hover:bg-(--hover) active:scale-75">
         <Icon
           className={cn(
             "duration-500 h-6 w-6 lg:h-8 lg:w-8",
@@ -57,7 +57,7 @@ const Item: React.FC<Props> = ({
         />
       </li>
       {showBadge && (
-        <div className="absolute z-20 right-2 top-1 bg-red-500 h-4 w-4 rounded-full" />
+        <div className="absolute z-20 right-3.5 top-2.5 size-2.5 md:right-2 md:top-1 md:size-4 bg-red-500 rounded-full" />
       )}
     </Link>
   );

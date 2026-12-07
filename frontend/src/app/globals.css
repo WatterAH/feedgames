@@ -12,7 +12,6 @@
   --color-hover: var(--hover);
   --color-loader: var(--loader);
   --color-placeholder: var(--placeholder);
-  --color-blur: var(--blur);
 
   /* Variables específicas para componentes ShadCN */
   --color-primary: var(--primary);
@@ -110,7 +109,6 @@
   --hover: #191919;
   --loader: #424242;
   --placeholder: #999999;
-  --blur: 32, 32, 32;
 
   /* ShadCN Dark Defaults */
   --primary: #ffffff;
@@ -137,7 +135,6 @@
   --hover: #0000000a !important;
   --loader: #eaeaea !important;
   --placeholder: #999999 !important;
-  --blur: 255, 255, 255 !important;
   --primary: #202020 !important;
   --primary-foreground: #ffffff !important;
 }
@@ -151,7 +148,6 @@
   --hover: #f3a7b6 !important;
   --loader: #bf7a8e !important;
   --placeholder: #d68b9a !important;
-  --blur: 255, 217, 227 !important;
 }
 
 .theme-menta {
@@ -163,7 +159,6 @@
   --hover: #77d1c9 !important;
   --loader: #4bb8a1 !important;
   --placeholder: #75b09e !important;
-  --blur: 224, 249, 246 !important;
 }
 
 .theme-vanilla {
@@ -175,7 +170,6 @@
   --hover: #f5cc7a !important;
   --loader: #d8b06e !important;
   --placeholder: #c6a778 !important;
-  --blur: 255, 247, 221 !important;
 }
 
 .theme-fern {
@@ -187,7 +181,6 @@
   --hover: #3b4a42 !important;
   --loader: #4e5e53 !important;
   --placeholder: #9a9f8b !important;
-  --blur: 44, 59, 51 !important;
 }
 
 .theme-shade {
@@ -199,7 +192,6 @@
   --hover: #40264b !important;
   --loader: #7e5d9d !important;
   --placeholder: #a07fa5 !important;
-  --blur: 38, 24, 47 !important;
 }
 
 .theme-abyss {
@@ -211,5 +203,4 @@
   --hover: #1f3647 !important;
   --loader: #3a4b5c !important;
   --placeholder: #8b9cb3 !important;
-  --blur: 24, 35, 46 !important;
 }

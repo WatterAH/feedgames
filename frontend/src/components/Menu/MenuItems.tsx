@@ -16,6 +16,9 @@ import {
 } from "lucide-react";
 import { defaultUser } from "@/interfaces/User";
 import { useAuthReminder } from "@/context/AuthReminderProvider";
+import { cn } from "@/lib/utils";
+
+const paths = ["/home", "/search", "", "/party", "/alerts", "/me"];
 
 interface Props {
   handleOpen: () => void;
@@ -29,6 +32,7 @@ const MenuItems: React.FC<Props> = ({ handleOpen }) => {
   const newMessage = useSelector((state: RootState) => state.inbox.hasUnread);
   const dispatch: AppDispatch = useDispatch();
   const router = useRouter();
+  const current = paths.findIndex((path) => path && pathname.includes(path));
 
   function profile() {
     if (user.id === defaultUser.id) {
@@ -67,7 +71,15 @@ const MenuItems: React.FC<Props> = ({ handleOpen }) => {
   }
 
   return (
-    <ul className="flex flex-row justify-between md:flex-col items-center md:py-16 gap-y-5">
+    <ul className="relative flex flex-row justify-between md:flex-col items-center md:py-16 gap-y-5">
+      <div
+        aria-hidden
+        style={{ transform: `translateX(${current * 100}%)` }}
+        className={cn(
+          "absolute inset-y-0 left-0 w-1/6 rounded-full bg-(--text)/10 transition-all duration-300 ease-out md:hidden",
+          current === -1 && "opacity-0",
+        )}
+      />
       <Item href="/home" currentPath={pathname} Icon={House} />
       <Item href="/search" currentPath={pathname} Icon={Search} />
       <Item href="" currentPath={pathname} Icon={SquarePen} onClick={create} />
