@@ -24,17 +24,28 @@ const ChatPage: React.FC<Props> = ({ error, ...data }) => {
   const { user } = useUser();
   const { socket } = useSocket();
   const party = useParty(id);
+  const { refresh } = party;
   const dispatch: AppDispatch = useDispatch();
 
   useEffect(() => {
     if (!socket) return;
 
-    socket.emit("join_party", { userId: user.id, partyId: id });
+    const handleJoin = () =>
+      socket.emit("join_party", { userId: user.id, partyId: id });
+
+    const handleReconnect = () => {
+      handleJoin();
+      refresh();
+    };
+
+    handleJoin();
+    socket.io.on("reconnect", handleReconnect);
 
     return () => {
+      socket.io.off("reconnect", handleReconnect);
       socket.emit("leave_party", { userId: user.id, partyId: id });
     };
-  }, [socket]);
+  }, [socket, refresh]);
 
   useEffect(() => {
     dispatch(markAsRead(id));

@@ -2,6 +2,9 @@ import "./setup";
 import assert from "node:assert/strict";
 import bcryptjs from "bcryptjs";
 import shortUUID from "short-uuid";
+import https from "node:https";
+import { createECDH } from "node:crypto";
+import { EventEmitter } from "node:events";
 import { AddressInfo } from "node:net";
 import { after, afterEach, before, describe, it, mock } from "node:test";
 import { io, server } from "../src/server";
@@ -11,6 +14,7 @@ import { createAccessToken, validateToken } from "../src/libs/token";
 import alertService from "../src/service/alertService";
 import inboxService from "../src/service/inboxService";
 import postService from "../src/service/postService";
+import pushService from "../src/service/pushService";
 import socialService from "../src/service/socialService";
 import userService from "../src/service/userService";
 import ValService from "../src/service/valService";
@@ -137,6 +141,9 @@ describe("session", () => {
     ["GET", "/val/auth"],
     ["DELETE", `/val/unlink/${owner}`],
     ["GET", "/val/list"],
+    ["GET", "/push"],
+    ["POST", "/push"],
+    ["DELETE", "/push"],
     ["GET", "/clips"],
     ["GET", "/music"],
     ["GET", "/bots/test"],
@@ -1027,6 +1034,154 @@ describe("polls", () => {
   });
 });
 
+describe("push", () => {
+  const endpoint = "https://fcm.googleapis.com/fcm/send/device";
+  const p256dh = Buffer.alloc(65, 4).toString("base64url");
+  const auth = Buffer.alloc(16, 1).toString("base64url");
+  const subscription = { endpoint, keys: { p256dh, auth } };
+
+  it("saves and deletes devices as the session user", async () => {
+    const save = mock.method(pushService, "save", async () => true);
+    const remove = mock.method(pushService, "delete", async () => true);
+
+    const body = { ...subscription, userId: owner, user_id: ownerId };
+    const saved = await call("POST", "/push", strangerToken, body);
+    assert.equal(saved.status, 200);
+    assert.deepEqual(save.mock.calls[0].arguments, [strangerId, subscription]);
+
+    await call("DELETE", "/push", strangerToken, body);
+    assert.deepEqual(remove.mock.calls[0].arguments, [strangerId, endpoint]);
+  });
+
+  it("only accepts real push services and keys", async () => {
+    const save = mock.method(pushService, "save", async () => true);
+
+    const endpoints = [
+      "http://fcm.googleapis.com/x",
+      "https://fcm.googleapis.com:8080/x",
+      "https://fcm.googleapis.com.evil.com/x",
+      "https://evil.com/fcm.googleapis.com",
+      "https://evilpush.apple.com/x",
+      "https://fcm.googleapis.com@evil.com/x",
+      "https://127.0.0.1/x",
+      "nope",
+      null,
+    ];
+    const bodies = [
+      ...endpoints.map((endpoint) => ({ ...subscription, endpoint })),
+      { endpoint },
+      { endpoint, keys: { p256dh, auth: "short" } },
+      { endpoint, keys: { p256dh: auth, auth } },
+    ];
+
+    for (const body of bodies) {
+      const res = await call("POST", "/push", ownerToken, body);
+      assert.equal(res.status, 400);
+    }
+    assert.equal(save.mock.callCount(), 0);
+  });
+
+  it("notifies replies and follows, but not likes", async () => {
+    const send = mock.method(pushService, "send", async () => {});
+    const reply = { ...alert, post: { id: resourceId, text: "buena" } };
+    mockPosts();
+    mock.method(postService, "find", ok(post));
+    mock.method(alertService, "create", ok(reply));
+    mock.method(socialService, "uninteract", async () => true);
+    mock.method(socialService, "interact", async () => true);
+    mock.method(socialService, "unfollow", async () => true);
+    mock.method(socialService, "follow", async () => true);
+
+    const like = { postId: resource };
+    await call("POST", "/social/interact/liked", strangerToken, like);
+    assert.equal(send.mock.callCount(), 0);
+
+    const comment = () => {
+      const body = new FormData();
+      body.append("text", "buena");
+      body.append("content", "null");
+      body.append("parentId", resource);
+      return body;
+    };
+    await call("POST", "/posts", ownerToken, comment());
+    assert.equal(send.mock.callCount(), 0);
+
+    await call("POST", "/posts", strangerToken, comment());
+    const [receivers, notification]: any[] = send.mock.calls[0].arguments;
+    assert.deepEqual(receivers, [ownerId]);
+    assert.equal(notification.title, "Sam te respondió");
+    assert.equal(notification.body, "buena");
+    assert.equal(notification.url, `/p/${resource}`);
+
+    const follow = { followedId: owner };
+    await call("POST", "/social/follow", strangerToken, follow);
+    const [followed, { url }]: any[] = send.mock.calls[1].arguments;
+    assert.deepEqual([followed, url], [[ownerId], `/u/${owner}`]);
+  });
+
+  it("notifies the other members of a party", async () => {
+    const send = mock.method(pushService, "send", async () => {});
+    const content = "a".repeat(5000);
+    const message = { id: resourceId, party_id: resourceId, user_id: ownerId };
+    const members = [user, { ...user, id: strangerId }];
+    const party = {
+      id: resourceId,
+      party_members: members.map((data) => ({ data })),
+    };
+    mock.method(inboxService, "isMember", async () => true);
+    mock.method(inboxService, "send", ok({ ...message, content, user }));
+    mock.method(inboxService, "find", ok(party));
+
+    const body = { party_id: resource, content, type: "text" };
+    const res = await call("POST", "/messages", ownerToken, body);
+    assert.equal(res.status, 200);
+
+    const [receivers, notification]: any[] = send.mock.calls[0].arguments;
+    assert.deepEqual(receivers, [strangerId]);
+    assert.equal(notification.url, `/party/${resource}`);
+    assert.ok(notification.body.length < 200);
+  });
+
+  it("encrypts, forgets expired devices and survives failures", async () => {
+    const device = createECDH("prime256v1");
+    const keys = { p256dh: device.generateKeys("base64url"), auth };
+    const statuses: Record<string, number> = { gone: 410, down: 500, ok: 201 };
+    const devices = Object.keys(statuses).map((name) => ({
+      endpoint: `https://fcm.googleapis.com/${name}`,
+      keys,
+    }));
+
+    const bodies: string[] = [];
+    const request = (options: any, callback: any) => {
+      const res: any = new EventEmitter();
+      const req: any = new EventEmitter();
+      res.statusCode = statuses[options.path.slice(1)];
+      req.write = (body: Buffer) => bodies.push(body.toString("latin1"));
+      req.end = () => {
+        callback(res);
+        res.emit("end");
+      };
+      return req;
+    };
+
+    mock.method(console, "error", () => {});
+    mock.method(https, "request", request as any);
+    mock.method(pushService, "list", ok(devices));
+    const expire = mock.method(pushService, "expire", async () => true);
+
+    const body = "mensaje privado";
+    const notification = { title: "gg", body, url: "/home", tag: "gg" };
+    await pushService.send([ownerId], notification);
+
+    assert.equal(bodies.length, 3);
+    assert.ok(bodies.every((sent) => !sent.includes(body)));
+    assert.deepEqual(
+      expire.mock.calls.map((call) => call.arguments[0]),
+      [devices[0].endpoint],
+    );
+  });
+});
+
 describe("sockets", () => {
   const connect = async (token?: string) => {
     const path = `${url}/socket.io/?EIO=4&transport=polling`;
@@ -1071,8 +1226,43 @@ describe("sockets", () => {
     assert.equal(await isInRoom(resource), true);
   });
 
+  it("does not notify who is already reading the party", async () => {
+    const send = mock.method(pushService, "send", async () => {});
+    const message = { id: resourceId, party_id: resourceId, content: "gg" };
+    const reader = { ...user, id: strangerId };
+    const party = {
+      id: resourceId,
+      party_members: [{ data: user }, { data: reader }],
+    };
+    mock.method(inboxService, "isMember", async () => true);
+    mock.method(
+      inboxService,
+      "send",
+      ok({ ...message, user_id: ownerId, user }),
+    );
+    mock.method(inboxService, "find", ok(party));
+
+    const body = { party_id: resource, content: "gg", type: "text" };
+    const receivers = async () => {
+      await call("POST", "/messages", ownerToken, body);
+      return send.mock.calls.at(-1)!.arguments[0 as never];
+    };
+
+    const member = await connect(strangerToken);
+    await member.emit(`42["join_party",{"partyId":"${resource}"}]`);
+    assert.equal(await isInRoom(resource), true);
+    assert.deepEqual(await receivers(), []);
+
+    await member.emit(`42["visibility",{"hidden":true}]`);
+    assert.deepEqual(await receivers(), [strangerId]);
+
+    await member.emit(`42["visibility",{"hidden":false}]`);
+    assert.deepEqual(await receivers(), []);
+  });
+
   it("survives malformed party events", async () => {
     const member = await connect(ownerToken);
+    await member.emit(`42["visibility"]`);
     await member.emit(`42["leave_party"]`);
     await member.emit(`42["join_party",{"partyId":"!!"}]`);
     assert.equal(await isInRoom("!!"), false);

@@ -1,5 +1,6 @@
 "use client";
 import Alert from "@/components/Alert/Alert";
+import Invite from "@/components/Alert/Invite";
 import Card from "@/components/Layout/Card";
 import Title from "@/components/Layout/Title";
 import Error from "@/components/Layout/Error";
@@ -61,6 +62,7 @@ const AlertPage = () => {
       <Title title="Notificaciones" />
       <Card />
       <div className="w-full max-w-2xl py-14 md:pt-0 md:mt-[11vh] lg:pb-0 z-10">
+        <Invite />
         <RenderContent />
       </div>
     </>

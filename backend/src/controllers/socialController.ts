@@ -1,9 +1,11 @@
 import shortUUID from "short-uuid";
 import alertService from "../service/alertService";
 import postService from "../service/postService";
+import pushService from "../service/pushService";
 import socialService from "../service/socialService";
 import { Request, Response } from "express";
 import { sendError, sendSuccess } from "../libs/responseHandler";
+import { buildFollow } from "../libs/notifications";
 import { isOpen } from "../libs/polls";
 import { getContent, processPoll } from "../libs/server";
 
@@ -101,12 +103,14 @@ class InteractionController {
       await socialService.unfollow(follower, followed);
 
       if (await socialService.follow(follower, followed)) {
-        alertService.create({
+        const alert = await alertService.create({
           post_id: null,
           actor_id: follower,
           type: "follow",
           receiver_id: followed,
         });
+
+        if (alert.data) pushService.send([followed], buildFollow(alert.data));
 
         return sendSuccess(res, true);
       }

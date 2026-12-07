@@ -9,7 +9,10 @@ import {
 } from "../ui/dropdown-menu";
 import {
   AlignLeft,
+  BellOff,
+  BellRing,
   Bookmark,
+  Download,
   Heart,
   LogIn,
   LogOut,
@@ -18,7 +21,10 @@ import {
 import Link from "next/link";
 import { useUser } from "@/context/AuthContext";
 import { defaultUser } from "@/interfaces/User";
+import { usePush } from "@/context/PushContext";
+import { useInstall } from "@/context/InstallContext";
 import { cn } from "@/lib/utils";
+import { unsubscribe } from "@/lib/push";
 import { useRouter } from "next/navigation";
 import { useCookies } from "react-cookie";
 
@@ -28,11 +34,15 @@ interface Props {
 
 const Options: React.FC<Props> = ({ appearanceCallback }) => {
   const { user, logout } = useUser();
+  const { supported, enabled, enable, disable } = usePush();
+  const { installable, install } = useInstall();
   const isLoggedIn = user.id !== defaultUser.id;
   const router = useRouter();
   const [_c, _s, removeCookie] = useCookies();
 
-  function exitHadler() {
+  async function exitHadler() {
+    await unsubscribe();
+
     removeCookie("token", { path: "/" });
     logout();
     router.push("/login");
@@ -69,6 +79,18 @@ const Options: React.FC<Props> = ({ appearanceCallback }) => {
             Apariencia
             <Palette />
           </DropdownMenuItem>
+          {isLoggedIn && supported && (
+            <DropdownMenuItem onClick={enabled ? disable : enable}>
+              {enabled ? "Quitar notificaciones" : "Activar notificaciones"}
+              {enabled ? <BellOff /> : <BellRing />}
+            </DropdownMenuItem>
+          )}
+          {installable && (
+            <DropdownMenuItem onClick={install}>
+              Instalar app
+              <Download />
+            </DropdownMenuItem>
+          )}
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>

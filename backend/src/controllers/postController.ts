@@ -1,8 +1,10 @@
 import { Request, Response } from "express";
 import shortUUID from "short-uuid";
 import postService from "../service/postService";
+import pushService from "../service/pushService";
 import { sendError, sendSuccess } from "../libs/responseHandler";
 import { buildContent } from "../libs/content";
+import { buildReply } from "../libs/notifications";
 import { getContent, processPost } from "../libs/server";
 import files from "../libs/files";
 import alertService from "../service/alertService";
@@ -119,27 +121,31 @@ class PostController {
       if (post.error) return sendError(res, post.error.message, 400);
       if (!post.data) return sendError(res, "Not found", 404);
 
+      if (!(await postService.content(post.data.id, content))) {
+        return sendError(res, "No se pudo subir el contenido", 400);
+      }
+
       if (parentId) {
         const parent = await postService.find(parentId);
         if (parent.error) return sendError(res, parent.error.message, 400);
         if (!parent.data) return sendError(res, "Not found", 404);
 
         if (parent.data.user_id !== user_id) {
-          await alertService.create({
+          const receiver = parent.data.user_id;
+          const alert = await alertService.create({
             post_id: post.data.id,
             actor_id: user_id,
             type: "reply",
-            receiver_id: parent.data.user_id,
+            receiver_id: receiver,
           });
+
+          if (alert.data) pushService.send([receiver], buildReply(alert.data));
         }
       }
 
-      if (await postService.content(post.data.id, content)) {
-        post.data.content = [content];
-        const result = processPost(post.data, "");
-        return sendSuccess(res, result);
-      }
-      return sendError(res, "No se pudo subir el contenido", 400);
+      post.data.content = [content];
+      const result = processPost(post.data, "");
+      return sendSuccess(res, result);
     } catch (error: any) {
       return sendError(res, error.message, 500);
     }

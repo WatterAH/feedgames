@@ -9,6 +9,7 @@ import {
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
 import { share } from "@/lib/utils";
+import { unsubscribe } from "@/lib/push";
 import { toast } from "sonner";
 import { BProgress } from "@bprogress/core";
 import { useUser } from "@/context/AuthContext";
@@ -28,7 +29,9 @@ const Options: React.FC<Props> = ({ userId }) => {
   const sameUser = user.id === userId;
   const [_c, setCookie, removeCookie] = useCookies();
 
-  function exitHadler() {
+  async function exitHadler() {
+    await unsubscribe();
+
     removeCookie("token", { path: "/" });
     logout();
     router.push("/login");

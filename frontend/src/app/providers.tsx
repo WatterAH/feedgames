@@ -6,6 +6,8 @@ import { Toaster } from "sonner";
 import { Provider } from "react-redux";
 import { UserProvider } from "@/context/AuthContext";
 import { ThemeProvider } from "@/context/ThemeProvider";
+import { PushProvider } from "@/context/PushContext";
+import { InstallProvider } from "@/context/InstallContext";
 import { SocketProvider } from "@/context/SocketContext";
 import { ValorantProvider } from "@/context/ValorantContext";
 import { CookiesProvider } from "react-cookie";
@@ -35,7 +37,11 @@ export default function Providers({ assets, children }: Props) {
                     shallowRouting
                     color="var(--placeholder)"
                   >
-                    <TooltipProvider>{children}</TooltipProvider>
+                    <InstallProvider>
+                      <PushProvider>
+                        <TooltipProvider>{children}</TooltipProvider>
+                      </PushProvider>
+                    </InstallProvider>
                   </AppProgressProvider>
                 </AuthReminderProvider>
               </ValorantProvider>

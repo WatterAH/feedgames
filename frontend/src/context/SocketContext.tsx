@@ -57,6 +57,21 @@ export const SocketProvider: React.FC<{ children: ReactNode }> = ({
     }
   }, [socket]);
 
+  useEffect(() => {
+    if (!socket) return;
+
+    const handleVisibility = () =>
+      socket.emit("visibility", { hidden: document.hidden });
+
+    socket.on("connect", handleVisibility);
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    return () => {
+      socket.off("connect", handleVisibility);
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
+  }, [socket]);
+
   return (
     <SocketContext.Provider
       value={{ socket, onlineUsers, connectSocket, disconnectSocket }}

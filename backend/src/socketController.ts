@@ -43,6 +43,7 @@ export class SocketController {
 
     socket.on("join_party", (data) => this.handleJoinParty(socket, data));
     socket.on("leave_party", (data) => this.handleLeaveParty(socket, data));
+    socket.on("visibility", (data) => this.handleVisibility(socket, data));
   };
 
   private handleJoinParty = async (
@@ -73,6 +74,10 @@ export class SocketController {
     const { partyId } = data;
     socket.data.partyId = null;
     socket.leave(partyId);
+  };
+
+  private handleVisibility = (socket: Socket, data?: { hidden: boolean }) => {
+    socket.data.hidden = data?.hidden === true;
   };
 
   private handleDisconnect = (userId: string) => {

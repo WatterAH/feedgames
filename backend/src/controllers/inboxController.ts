@@ -1,7 +1,9 @@
 import { Request, Response } from "express";
 import shortUUID from "short-uuid";
 import inboxService from "../service/inboxService";
+import pushService from "../service/pushService";
 import { sendError, sendSuccess } from "../libs/responseHandler";
+import { buildMessage } from "../libs/notifications";
 import { processMessage, processParty } from "../libs/server";
 import { Message } from "../interfaces/Party";
 import { io } from "../server";
@@ -166,6 +168,17 @@ class InboxController {
           last_message: dataParty.last_message,
         });
       });
+
+      const sockets = await io.in(message.party_id).fetchSockets();
+      const readers = sockets
+        .filter((socket) => !socket.data.hidden)
+        .map((socket) => socket.data.userId);
+
+      const absent = dataParty.members
+        .filter((member: any) => !readers.includes(member.id))
+        .map((member: any) => translator.toUUID(member.id));
+
+      pushService.send(absent, buildMessage(query.data));
 
       return sendSuccess(res, result);
     } catch (error: any) {

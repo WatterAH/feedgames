@@ -36,11 +36,31 @@ export const useParty = (partyId: string) => {
     }
   }, [partyId, hasMore, page]);
 
+  const refresh = useCallback(async () => {
+    try {
+      const data = await messageRouter.list(partyId, 0, 20, user.id);
+
+      setMessages(data);
+      setPage(1);
+      setHasMore(true);
+    } catch (_error) {
+      return;
+    }
+  }, [partyId, user.id]);
+
   useEffect(() => {
     if (page == 0) getMessages();
   }, [partyId, page, getMessages]);
 
-  return { messages, loading, error, hasMore, getMessages, setMessages };
+  return {
+    messages,
+    loading,
+    error,
+    hasMore,
+    getMessages,
+    setMessages,
+    refresh,
+  };
 };
 
 export const subscribeToMessages = () => {

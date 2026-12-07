@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
+import { getThemeColors } from "@/constants/themes";
 
 interface ThemeContextType {
   theme: string;
@@ -31,6 +32,7 @@ export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
 
   return (
     <ThemeContext.Provider value={{ theme, setTheme: setThemeState }}>
+      <meta name="theme-color" content={getThemeColors(theme).foreground} />
       {children}
     </ThemeContext.Provider>
   );
