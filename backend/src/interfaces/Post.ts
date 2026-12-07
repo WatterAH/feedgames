@@ -1,7 +1,7 @@
 import { User } from "./User";
 
 export type ContentTypes =
-  "image" | "valorant" | "pixelart" | "clip" | "poll" | "textonly";
+  "image" | "valorant" | "pixelart" | "clip" | "poll" | "music" | "textonly";
 
 export interface PostContent {
   type: ContentTypes;

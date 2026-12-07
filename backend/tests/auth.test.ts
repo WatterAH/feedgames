@@ -138,6 +138,7 @@ describe("session", () => {
     ["DELETE", `/val/unlink/${owner}`],
     ["GET", "/val/list"],
     ["GET", "/clips"],
+    ["GET", "/music"],
     ["GET", "/bots/test"],
     ["POST", "/bots/post"],
   ];
@@ -638,6 +639,7 @@ describe("clips", () => {
       [`https://m.twitch.tv/sam/clip/${twitchId}`, twitch],
       ["https://www.youtube.com/watch?v=y-1&t=10", youtube],
       ["https://youtu.be/y-1?si=x", youtube],
+      ["https://music.youtube.com/watch?v=y-1&si=x", youtube],
       ["https://youtube.com/shorts/y-1", youtube],
       ["https://www.twitch.tv/sam", null],
       ["https://www.youtube.com/playlist?list=y-1", null],
@@ -758,6 +760,131 @@ describe("clips", () => {
     }
     assert.equal(remove.mock.callCount(), 1);
     assert.deepEqual(remove.mock.calls[0].arguments, ["f1", "images"]);
+  });
+});
+
+describe("music", () => {
+  const sweden = { id: "s-1", title: "Sweden", artist: "C418" };
+  const oembed = { title: "Sweden", author_name: "C418 - Topic" };
+
+  const results = {
+    items: [
+      {
+        id: { videoId: "s-1" },
+        snippet: { title: "Sweden", channelTitle: "C418 - Topic" },
+      },
+      {
+        id: { videoId: "r-1" },
+        snippet: {
+          title: "Rock &amp; Roll &#39;n&#39; &amp;lt;",
+          channelTitle: "A",
+        },
+      },
+    ],
+  };
+
+  const mockYouTube = (search: any, video: any) => {
+    const urls: URL[] = [];
+    const realFetch = globalThis.fetch;
+
+    mock.method(globalThis, "fetch", async (input: any, init: any) => {
+      if (String(input).startsWith(url)) return realFetch(input, init);
+
+      const target = new URL(String(input));
+      urls.push(target);
+      const isSearch = target.host === "www.googleapis.com";
+      const data = isSearch ? search : video;
+      return new Response(JSON.stringify(data), { status: data ? 200 : 403 });
+    });
+
+    return urls;
+  };
+
+  const search = (text: string) =>
+    call("GET", `/music?text=${encodeURIComponent(text)}`, ownerToken);
+
+  it("searches songs and remembers the results", async () => {
+    const urls = mockYouTube(results, null);
+
+    const res = await search(" Sweden C418 ");
+    assert.equal(res.status, 200);
+    assert.deepEqual(res.data, [
+      sweden,
+      { id: "r-1", title: "Rock & Roll 'n' &lt;", artist: "A" },
+    ]);
+
+    const again = await search("sweden c418");
+    assert.deepEqual(again.data, res.data);
+    assert.equal(urls.length, 1);
+
+    const params = urls[0].searchParams;
+    assert.equal(params.get("q"), "Sweden C418");
+    assert.equal(params.get("videoCategoryId"), "10");
+    assert.equal(params.get("videoEmbeddable"), "true");
+  });
+
+  it("does not remember a failed search", async () => {
+    mockYouTube(null, null);
+    assert.equal((await search("subwoofer")).status, 502);
+
+    mock.restoreAll();
+    mockYouTube(results, null);
+    assert.equal((await search("subwoofer")).status, 200);
+  });
+
+  it("finds pasted links without spending a search", async () => {
+    const urls = mockYouTube(null, oembed);
+
+    const res = await search("https://music.youtube.com/watch?v=s-1&si=x");
+    assert.deepEqual(res.data, [sweden]);
+    assert.equal(urls.length, 1);
+    assert.equal(urls[0].host, "www.youtube.com");
+
+    const broken = ["", " ", "https://medal.tv/clips/m1", "http://127.0.0.1/"];
+    for (const text of broken) assert.equal((await search(text)).status, 400);
+    assert.equal(urls.length, 1);
+
+    mock.restoreAll();
+    mockYouTube(null, null);
+    assert.equal((await search("https://youtu.be/gone")).status, 404);
+  });
+
+  it("takes the title from YouTube and not from the client", async () => {
+    const { content } = mockPosts();
+    mockYouTube(null, oembed);
+
+    const data = { id: "s-1", start: 45, seconds: 15, title: "x", end: 999 };
+    const res = await share({ type: "music", data }, ownerToken);
+    assert.equal(res.status, 200);
+
+    const saved = { type: "music", data: { ...sweden, start: 45, end: 60 } };
+    assert.deepEqual(res.data.content, saved);
+    assert.deepEqual(content.mock.calls[0].arguments, [resourceId, saved]);
+  });
+
+  it("rejects broken music before saving", async () => {
+    const { create } = mockPosts();
+    const urls = mockYouTube(null, null);
+
+    const broken = [
+      null,
+      { id: "../s", start: 0, seconds: 15 },
+      { id: 1, start: 0, seconds: 15 },
+      { id: "s-1", start: -1, seconds: 15 },
+      { id: "s-1", start: 1.5, seconds: 15 },
+      { id: "s-1", start: "0", seconds: 15 },
+      { id: "s-1", start: 0, seconds: 300 },
+    ];
+    for (const data of broken) {
+      const res = await share({ type: "music", data }, ownerToken);
+      assert.equal(res.status, 400);
+    }
+    assert.equal(urls.length, 0);
+
+    const data = { id: "gone", start: 0, seconds: 15 };
+    const gone = await share({ type: "music", data }, ownerToken);
+    assert.equal(gone.status, 502);
+    assert.equal(create.mock.callCount(), 0);
   });
 });
 

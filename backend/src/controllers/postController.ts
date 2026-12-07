@@ -9,6 +9,12 @@ import alertService from "../service/alertService";
 
 const translator = shortUUID();
 
+const externalContents: Record<string, string> = {
+  valorant: "partida",
+  clip: "clip",
+  music: "canción",
+};
+
 class PostController {
   async getPostById(req: Request, res: Response) {
     try {
@@ -104,7 +110,7 @@ class PostController {
 
       const content = await buildContent(rawContent, image, user_id);
       if (!content) {
-        const name = rawContent.type === "clip" ? "clip" : "partida";
+        const name = externalContents[rawContent.type];
         return sendError(res, `No pudimos cargar tu ${name}`, 502);
       }
 

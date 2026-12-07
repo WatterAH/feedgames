@@ -2,6 +2,7 @@ import files from "./files";
 import { parseClip } from "./clips";
 import { createPoll } from "./polls";
 import clipService from "../service/clipService";
+import musicService from "../service/musicService";
 import userService from "../service/userService";
 import ValService from "../service/valService";
 import { PostContent } from "../interfaces/Post";
@@ -34,6 +35,17 @@ const buildClip = async (url: string): Promise<PostContent | null> => {
   return { type: "clip", data: { ...clip, image } };
 };
 
+const buildMusic = async (
+  id: string,
+  start: number,
+  seconds: number,
+): Promise<PostContent | null> => {
+  const song = await musicService.find(id);
+  if (!song) return null;
+
+  return { type: "music", data: { ...song, start, end: start + seconds } };
+};
+
 export const buildContent = async (
   content: PostContent | null,
   image: Express.Multer.File | undefined,
@@ -51,6 +63,10 @@ export const buildContent = async (
     }
     case "clip":
       return buildClip(content.data.url);
+    case "music": {
+      const { id, start, seconds } = content.data;
+      return buildMusic(id, start, seconds);
+    }
     case "poll": {
       const { options, days } = content.data;
       return { type: "poll", data: createPoll(options, days) };

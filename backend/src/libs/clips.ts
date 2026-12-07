@@ -10,6 +10,7 @@ const ALLOWED_PROVIDERS = new Map<string, ClipProvider>([
   ["www.youtube.com", "youtube"],
   ["youtube.com", "youtube"],
   ["m.youtube.com", "youtube"],
+  ["music.youtube.com", "youtube"],
 ]);
 
 const getClipID: Record<ClipProvider, (url: URL) => string | null> = {

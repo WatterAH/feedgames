@@ -73,6 +73,11 @@ class PostRouter {
         const { url } = content.data;
         return JSON.stringify({ type: "clip", data: { url } });
       }
+      case "music": {
+        const { id, start, end } = content.data;
+        const data = { id, start, seconds: end - start };
+        return JSON.stringify({ type: "music", data });
+      }
       default:
         return JSON.stringify(content);
     }

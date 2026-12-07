@@ -1,4 +1,5 @@
 import { Clip, ClipLink } from "./Clip";
+import { Music } from "./Music";
 import { Poll, PollDraft } from "./Poll";
 import { defaultUser, User } from "./User";
 import { Match, MatchShowCase } from "./Valorant";
@@ -56,6 +57,7 @@ export interface PostInterface {
     | { type: "pixelart"; data: { gridSize: number; cells: string } }
     | { type: "clip"; data: Clip }
     | { type: "poll"; data: Poll }
+    | { type: "music"; data: Music }
     | { type: "textonly"; data: null };
 }
 
@@ -65,6 +67,7 @@ export type ContentInterface =
   | { type: "pixelart"; data: PixelArtProps }
   | { type: "clip"; data: ClipLink }
   | { type: "poll"; data: PollDraft }
+  | { type: "music"; data: Music }
   | { type: "textonly"; data: null };
 
 export type ContentObject = ContentInterface | null;

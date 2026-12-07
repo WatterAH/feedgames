@@ -62,3 +62,10 @@ export const timeLeft = (endDate: string) => {
   const days = Math.round(hours / 24);
   return days === 1 ? "Queda 1 día" : `Quedan ${days} días`;
 };
+
+export const clock = (totalSeconds: number) => {
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = Math.floor(totalSeconds % 60);
+
+  return `${minutes}:${String(seconds).padStart(2, "0")}`;
+};

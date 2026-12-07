@@ -4,6 +4,7 @@ import activitySlice from "./activity";
 import userSlice from "./userSlice";
 import inboxSlice from "./inboxSlice";
 import pollsSlice from "./pollsSlice";
+import musicSlice from "./musicSlice";
 import { configureStore } from "@reduxjs/toolkit";
 
 const store = configureStore({
@@ -14,6 +15,7 @@ const store = configureStore({
     activity: activitySlice,
     inbox: inboxSlice,
     polls: pollsSlice,
+    music: musicSlice,
   },
 });
 

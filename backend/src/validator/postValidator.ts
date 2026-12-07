@@ -20,6 +20,14 @@ const isClip = (data: any) => {
   return typeof url === "string" && parseClip(url) !== null;
 };
 
+const isMusic = (data: any) => {
+  const { id, start, seconds } = data ?? {};
+  if (typeof id !== "string" || !/^[\w-]+$/.test(id)) return false;
+  if (!Number.isInteger(start) || start < 0) return false;
+
+  return [15, 30].includes(seconds);
+};
+
 const isPoll = (data: any) => {
   const { options, days } = data ?? {};
   if (![1, 3, 7].includes(days)) return false;
@@ -67,6 +75,10 @@ class PostValidator {
 
     if (content?.type === "clip" && !isClip(content.data)) {
       return sendError(res, "Pega un clip de Medal, Twitch o YouTube!", 400);
+    }
+
+    if (content?.type === "music" && !isMusic(content.data)) {
+      return sendError(res, "Elige una canción válida!", 400);
     }
 
     if (content?.type === "poll" && !text.trim()) {
