@@ -21,5 +21,8 @@ export const getApi = () => {
   return api;
 };
 
+// Safari only plays with sound if the player was ready before the tap.
+export const needsPreload = () => navigator.vendor.startsWith("Apple");
+
 export const getCover = (id: string) =>
   `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;

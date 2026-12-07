@@ -1,23 +1,33 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useImperativeHandle, useRef } from "react";
 import { YouTubePlayer } from "@/interfaces/YouTube";
 import { getApi } from "@/lib/youtube";
 
+export interface PlayerHandle {
+  play: () => void;
+}
+
 interface Props {
+  ref?: React.Ref<PlayerHandle>;
   id: string;
   start: number;
   end: number;
   loop?: boolean;
+  paused?: boolean;
   onTime: (time: number, duration: number) => void;
   onEnd?: () => void;
   onError: () => void;
 }
 
 const Player: React.FC<Props> = (props) => {
-  const { id, start } = props;
+  const { ref, id, start, paused = false } = props;
   const containerRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<YouTubePlayer | null>(null);
   const propsRef = useRef(props);
   propsRef.current = props;
+
+  useImperativeHandle(ref, () => ({
+    play: () => playerRef.current?.playVideo(),
+  }));
 
   useEffect(() => {
     let closed = false;
@@ -33,7 +43,7 @@ const Player: React.FC<Props> = (props) => {
     };
 
     const handleTick = () => {
-      if (!player) return;
+      if (!player || propsRef.current.paused) return;
 
       const time = player.getCurrentTime();
       propsRef.current.onTime(time, player.getDuration());
@@ -54,7 +64,7 @@ const Player: React.FC<Props> = (props) => {
           host: "https://www.youtube-nocookie.com",
           videoId: id,
           playerVars: {
-            autoplay: 1,
+            autoplay: propsRef.current.paused ? 0 : 1,
             start: propsRef.current.start,
             playsinline: 1,
             controls: 0,
@@ -69,6 +79,7 @@ const Player: React.FC<Props> = (props) => {
 
               playerRef.current = player!;
               timer = setInterval(handleTick, 200);
+              if (!propsRef.current.paused) player!.playVideo();
             },
             onStateChange: ({ data }) => {
               if (data === PlayerState.ENDED) handleEnd();
@@ -92,7 +103,15 @@ const Player: React.FC<Props> = (props) => {
   }, [id]);
 
   useEffect(() => {
+    if (!paused) return;
+
+    playerRef.current?.cueVideoById({ videoId: id, startSeconds: start });
+  }, [paused, id, start]);
+
+  useEffect(() => {
     const timer = setTimeout(() => {
+      if (propsRef.current.paused) return;
+
       playerRef.current?.seekTo(start, true);
       playerRef.current?.playVideo();
     }, 300);

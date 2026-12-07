@@ -1,14 +1,15 @@
-import React, { useEffect, useId, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
-import Player from "@/components/Music/Player";
+import Player, { PlayerHandle } from "@/components/Music/Player";
 import Progress from "@/components/Music/Progress";
 import { toast } from "sonner";
 import { Play, Square } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
+import { useNear } from "@/hooks/useNear";
 import { Music as MusicProps } from "@/interfaces/Music";
 import { AppDispatch, RootState } from "@/store/store";
 import { playMusic, stopMusic } from "@/store/musicSlice";
-import { getCover } from "@/lib/youtube";
+import { getCover, needsPreload } from "@/lib/youtube";
 import { cn, stopPropagation } from "@/lib/utils";
 
 const Music: React.FC<MusicProps> = ({ id, title, artist, start, end }) => {
@@ -17,7 +18,12 @@ const Music: React.FC<MusicProps> = ({ id, title, artist, start, end }) => {
   const playing = useSelector(
     (state: RootState) => state.music.playing === cardId,
   );
+  const cardRef = useRef<HTMLDivElement>(null);
+  const playerRef = useRef<PlayerHandle>(null);
+  const near = useNear(cardRef);
   const [time, setTime] = useState(start);
+  const [failed, setFailed] = useState(false);
+  const preloaded = near && !failed && needsPreload();
 
   useEffect(() => {
     if (!playing) return;
@@ -28,17 +34,26 @@ const Music: React.FC<MusicProps> = ({ id, title, artist, start, end }) => {
     };
   }, [playing, start, cardId, dispatch]);
 
-  const handlePlay = () => dispatch(playMusic(cardId));
+  const handlePlay = () => {
+    playerRef.current?.play();
+    dispatch(playMusic(cardId));
+  };
 
   const handleStop = () => dispatch(stopMusic(cardId));
 
   const handleError = () => {
+    if (!playing) return setFailed(true);
+
     handleStop();
     toast.error("YouTube no nos dejó reproducir esta canción");
   };
 
   return (
-    <div onClick={stopPropagation} className="w-full cursor-default">
+    <div
+      ref={cardRef}
+      onClick={stopPropagation}
+      className="w-full cursor-default"
+    >
       <div
         className={cn(
           "relative overflow-hidden rounded-xl border border-(--border) text-(--text) transition-all duration-300 ease-out",
@@ -63,9 +78,17 @@ const Music: React.FC<MusicProps> = ({ id, title, artist, start, end }) => {
               playing && "scale-125 blur-xl brightness-75",
             )}
           />
-          {playing && (
-            <div className="absolute inset-0 animate-in fade-in-0 duration-500">
+          {(playing || preloaded) && (
+            <div
+              inert={!playing}
+              className={cn(
+                "absolute inset-0 min-w-50 min-h-50",
+                playing ? "animate-in fade-in-0 duration-500" : "opacity-0",
+              )}
+            >
               <Player
+                ref={playerRef}
+                paused={!playing}
                 id={id}
                 start={start}
                 end={end}
