@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
-import InstallGuide from "@/components/Menu/InstallGuide";
+import Guide from "@/components/Install/Guide";
 import { InstallPrompt, needsGuide } from "@/lib/install";
 
 interface InstallContextProps {
@@ -53,7 +53,7 @@ export const InstallProvider: React.FC<{ children: React.ReactNode }> = ({
       value={{ installable: guided || prompt !== null, install }}
     >
       {children}
-      <InstallGuide open={open} setOpen={setOpen} />
+      <Guide open={open} setOpen={setOpen} />
     </InstallContext.Provider>
   );
 };
