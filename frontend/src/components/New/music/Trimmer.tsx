@@ -1,5 +1,4 @@
 import React, { useEffect, useId, useState } from "react";
-import Image from "next/image";
 import Player from "@/components/Music/Player";
 import Progress from "@/components/Music/Progress";
 import { useDispatch } from "react-redux";
@@ -7,7 +6,6 @@ import { AppDispatch } from "@/store/store";
 import { playMusic, stopMusic } from "@/store/musicSlice";
 import { Music, MusicSeconds } from "@/interfaces/Music";
 import { clock } from "@/lib/date";
-import { getCover } from "@/lib/youtube";
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -51,14 +49,7 @@ const Trimmer: React.FC<Props> = ({ music, onChange, onError }) => {
 
   return (
     <div className="flex flex-col gap-y-4 text-(--text)">
-      <div className="relative h-50 rounded-xl overflow-hidden">
-        <Image
-          src={getCover(id)}
-          alt=""
-          fill
-          unoptimized
-          className="object-cover scale-125 blur-xl brightness-75"
-        />
+      <div className="w-full h-50 sm:h-auto sm:aspect-video rounded-xl overflow-hidden">
         <Player
           id={id}
           start={start}

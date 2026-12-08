@@ -52,19 +52,19 @@ const Music: React.FC<MusicProps> = ({ id, title, artist, start, end }) => {
     <div
       ref={cardRef}
       onClick={stopPropagation}
-      className="w-full cursor-default"
+      className="@container w-full cursor-default"
     >
       <div
         className={cn(
-          "relative overflow-hidden rounded-xl border border-(--border) text-(--text) transition-all duration-300 ease-out",
-          playing ? "h-70" : "h-20",
+          "[--video:max(56.25cqw,200px)] relative overflow-hidden rounded-xl border border-(--border) text-(--text) transition-all duration-300 ease-out",
+          playing ? "h-[calc(var(--video)+80px)]" : "h-20",
         )}
       >
         <div
           className={cn(
             "absolute overflow-hidden bg-black transition-all duration-300 ease-out",
             playing
-              ? "left-0 top-0 w-full h-50"
+              ? "left-0 top-0 w-full h-(--video)"
               : "left-[11px] top-[11px] w-14 h-14 rounded-lg",
           )}
         >
@@ -73,10 +73,7 @@ const Music: React.FC<MusicProps> = ({ id, title, artist, start, end }) => {
             alt=""
             fill
             unoptimized
-            className={cn(
-              "object-cover transition-all duration-300",
-              playing && "scale-125 blur-xl brightness-75",
-            )}
+            className="object-cover"
           />
           {(playing || preloaded) && (
             <div
@@ -102,7 +99,9 @@ const Music: React.FC<MusicProps> = ({ id, title, artist, start, end }) => {
         <div
           className={cn(
             "absolute flex items-center gap-x-2 h-14 right-[11px] transition-all duration-300 ease-out",
-            playing ? "left-[11px] top-[211px]" : "left-[79px] top-[11px]",
+            playing
+              ? "left-[11px] top-[calc(var(--video)+11px)]"
+              : "left-[79px] top-[11px]",
           )}
         >
           <div className="flex-1 min-w-0">

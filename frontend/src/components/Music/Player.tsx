@@ -119,12 +119,7 @@ const Player: React.FC<Props> = (props) => {
     return () => clearTimeout(timer);
   }, [start]);
 
-  return (
-    <div
-      ref={containerRef}
-      className="relative w-full max-w-75 h-full mx-auto bg-black"
-    />
-  );
+  return <div ref={containerRef} className="w-full h-full bg-black" />;
 };
 
 export default Player;
