@@ -57,7 +57,7 @@ const MyPage = () => {
     <>
       <Title title={user?.username || "Perfil"} />
       <Card />
-      <div className="w-full max-w-2xl pt-14 pb-28 md:pt-0 md:pb-14 md:mt-[11vh] lg:pb-0 z-10">
+      <div className="w-full max-w-2xl pb-28 md:pb-14 md:mt-[11vh] lg:pb-0 z-10">
         {user && <ProfileHeader data={user} />}
         {renderContent()}
       </div>

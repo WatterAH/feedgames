@@ -14,7 +14,7 @@ const ProfileHeader: React.FC<Props> = ({ data }) => {
   const cover = getCover(theme);
 
   return (
-    <div className="relative h-72 w-full border-b border-(--border) -mt-1.5">
+    <div className="relative h-84 md:h-72 w-full border-b border-(--border) md:-mt-1.5">
       <ProfileDetails classes={classes} data={data} />
       {cover && <Theme key={theme} {...cover} />}
     </div>

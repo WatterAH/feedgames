@@ -51,7 +51,7 @@ const Options: React.FC<Props> = ({ appearanceCallback }) => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="inline-flex w-full justify-center gap-x-1.5 rounded-full p-2 text-threads hover:bg-(--hover) transition-all duration-300 cursor-pointer active:scale-90 focus:outline-hidden focus:ring-0 focus-visible:outline-none">
-        <AlignLeft size={32} className="text-(--placeholder)" />
+        <AlignLeft className="size-6 text-(--text) md:size-8 md:text-(--placeholder)" />
       </DropdownMenuTrigger>
 
       <DropdownMenuContent>
