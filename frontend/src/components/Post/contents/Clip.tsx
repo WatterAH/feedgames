@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { Play } from "lucide-react";
 import { Clip as ClipProps } from "@/interfaces/Clip";
@@ -9,6 +9,11 @@ import { stopPropagation } from "@/lib/utils";
 const Clip: React.FC<ClipProps> = ({ provider, id, image }) => {
   const [playing, setPlaying] = useState(false);
   const name = clipProviders[provider];
+
+  // A hidden tab keeps its DOM, so the player has to be removed by hand.
+  useEffect(() => {
+    return () => setPlaying(false);
+  }, []);
 
   const handlePlay = () => setPlaying(true);
 

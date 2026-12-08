@@ -4,8 +4,11 @@ import "../globals.css";
 import Menu from "@/components/Menu/Menu";
 import Create from "@/components/New/Create";
 import Header from "@/components/Menu/Header";
+import Tabs from "@/components/Layout/Tabs";
 import { useUser } from "@/context/AuthContext";
 import { useToken } from "@/hooks/useAuth";
+import { usePathname } from "next/navigation";
+import { isTab } from "@/constants/tabs";
 import { defaultUser } from "@/interfaces/User";
 import { useSpring, animated } from "react-spring";
 import { subscribeToAlerts } from "@/hooks/useSupabaseEvents";
@@ -16,6 +19,7 @@ export default function MainLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   const { loading } = useToken();
   const { user } = useUser();
+  const pathname = usePathname();
   const [loader, setLoader] = useState(true);
   const [creating, setCreating] = useState(false);
 
@@ -47,7 +51,8 @@ export default function MainLayout({
     <>
       <main className="flex flex-col justify-start items-center relative">
         <Header />
-        {children}
+        <Tabs />
+        {!isTab(pathname) && children}
         <Menu setCreating={setCreating} />
       </main>
 

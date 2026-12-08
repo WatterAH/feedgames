@@ -1,11 +1,10 @@
 import React from "react";
 import Item from "./Item";
 import { useUser } from "@/context/AuthContext";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { clearNewNotification } from "@/store/activity";
 import { AppDispatch, RootState } from "@/store/store";
 import { useDispatch, useSelector } from "react-redux";
-import { BProgress } from "@bprogress/core";
 import {
   BellRing,
   House,
@@ -16,6 +15,7 @@ import {
 } from "lucide-react";
 import { defaultUser } from "@/interfaces/User";
 import { useAuthReminder } from "@/context/AuthReminderProvider";
+import { Tab } from "@/constants/tabs";
 import { cn } from "@/lib/utils";
 
 const paths = ["/home", "/search", "", "/party", "/alerts", "/me"];
@@ -31,15 +31,19 @@ const MenuItems: React.FC<Props> = ({ handleOpen }) => {
   const newAlert = useSelector((state: RootState) => state.activity.newAlert);
   const newMessage = useSelector((state: RootState) => state.inbox.hasUnread);
   const dispatch: AppDispatch = useDispatch();
-  const router = useRouter();
   const current = paths.findIndex((path) => path && pathname.includes(path));
+
+  function openTab(path: Tab) {
+    if (pathname === path) return;
+
+    window.history.pushState(null, "", path);
+  }
 
   function profile() {
     if (user.id === defaultUser.id) {
       return triggerAlert("cantMe");
     } else {
-      BProgress.start();
-      return router.push("/me");
+      return openTab("/me");
     }
   }
 
@@ -47,9 +51,8 @@ const MenuItems: React.FC<Props> = ({ handleOpen }) => {
     if (user.id === defaultUser.id) {
       return triggerAlert("cantNotify");
     } else {
-      BProgress.start();
       dispatch(clearNewNotification());
-      return router.push("/alerts");
+      return openTab("/alerts");
     }
   }
 
@@ -65,8 +68,7 @@ const MenuItems: React.FC<Props> = ({ handleOpen }) => {
     if (user.id === defaultUser.id) {
       return triggerAlert("cantInbox");
     } else {
-      BProgress.start();
-      return router.push("/party");
+      return openTab("/party");
     }
   }
 
@@ -80,8 +82,18 @@ const MenuItems: React.FC<Props> = ({ handleOpen }) => {
           current === -1 && "opacity-0",
         )}
       />
-      <Item href="/home" currentPath={pathname} Icon={House} />
-      <Item href="/search" currentPath={pathname} Icon={Search} />
+      <Item
+        href="/home"
+        currentPath={pathname}
+        Icon={House}
+        onClick={() => openTab("/home")}
+      />
+      <Item
+        href="/search"
+        currentPath={pathname}
+        Icon={Search}
+        onClick={() => openTab("/search")}
+      />
       <Item href="" currentPath={pathname} Icon={SquarePen} onClick={create} />
       <Item
         href="/party"

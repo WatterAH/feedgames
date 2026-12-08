@@ -1,10 +1,11 @@
-import React, { useState } from "react";
+import React from "react";
 import Header from "../New/layout/Header";
 import Content from "./Content";
 import TextArea from "../New/TextArea";
 import { PostInterface } from "@/interfaces/Post";
 import { AppDispatch, RootState } from "@/store/store";
 import { useDispatch, useSelector } from "react-redux";
+import { useSynced } from "@/hooks/useSynced";
 import { updatePost } from "@/store/actions";
 import { toast } from "sonner";
 import postRouter from "@/routes/post";
@@ -19,7 +20,7 @@ interface Props {
 }
 
 const Edit: React.FC<Props> = ({ open, setOpen, post }) => {
-  const [text, setText] = useState(post.text);
+  const [text, setText] = useSynced(post.text);
   const { user } = useSelector((state: RootState) => state.user);
   const dispatch: AppDispatch = useDispatch();
 

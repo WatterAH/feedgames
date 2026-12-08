@@ -142,9 +142,9 @@ export const fetchUser = (userId: string) => async (dispatch: AppDispatch) => {
 export const fetchPosts =
   (userId: string, limit: number) =>
   async (dispatch: AppDispatch, getState: () => RootState) => {
-    const { page, hasMore } = getState().user;
+    const { page, hasMore, loadingPosts } = getState().user;
 
-    if (!hasMore) return;
+    if (!hasMore || loadingPosts) return;
 
     try {
       dispatch(fetchPostsStart());

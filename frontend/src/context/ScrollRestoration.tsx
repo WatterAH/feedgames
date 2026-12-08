@@ -1,30 +1,25 @@
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 import { usePathname } from "next/navigation";
+import { isTab } from "@/constants/tabs";
 
 export const ScrollRestoration = () => {
   const pathname = usePathname();
 
-  useEffect(() => {
-    if (!pathname) return;
+  useLayoutEffect(() => {
+    if (!isTab(pathname)) return;
 
-    const validpaths = ["/me", "/home", "/alerts", "/search"];
-    if (!validpaths.includes(pathname)) return;
+    const key = `scroll-${pathname}`;
 
     const saveScrollPosition = () => {
-      sessionStorage.setItem(`scroll-${pathname}`, window.scrollY.toString());
+      if (window.location.pathname !== pathname) return;
+
+      sessionStorage.setItem(key, window.scrollY.toString());
     };
 
-    const restoreScrollPosition = () => {
-      const savedPosition = sessionStorage.getItem(`scroll-${pathname}`);
-      if (savedPosition) {
-        window.scrollTo({
-          top: parseInt(savedPosition, 10),
-          behavior: "instant",
-        });
-      }
-    };
-
-    restoreScrollPosition();
+    window.scrollTo({
+      top: Number(sessionStorage.getItem(key)),
+      behavior: "instant",
+    });
 
     window.addEventListener("scroll", saveScrollPosition);
 

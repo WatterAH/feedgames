@@ -9,11 +9,18 @@ interface Props {
   posts: PostInterface[];
   getPost: () => void;
   hasMore: boolean;
+  failed?: boolean;
 }
 
-const PostContainer: React.FC<Props> = ({ posts, hasMore, getPost }) => {
+const PostContainer: React.FC<Props> = ({
+  posts,
+  hasMore,
+  failed = false,
+  getPost,
+}) => {
   return posts.length != 0 ? (
     <InfiniteScroll
+      key={`failed-${failed}`}
       className="mt-1"
       dataLength={posts.length}
       hasMore={hasMore}

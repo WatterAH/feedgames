@@ -96,8 +96,8 @@ export default feedSlice.reducer;
 export const fetchPosts =
   (userId: string, limit: number) =>
   async (dispatch: AppDispatch, getState: () => RootState) => {
-    const { hasMore, page } = getState().feed;
-    if (!hasMore) return;
+    const { hasMore, page, loading } = getState().feed;
+    if (!hasMore || loading) return;
 
     try {
       dispatch(fetchPostsStart());

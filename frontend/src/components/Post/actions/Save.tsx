@@ -1,8 +1,9 @@
-import React, { useState } from "react";
+import React from "react";
 import { useUser } from "@/context/AuthContext";
 import interactionRouter from "@/routes/interactions";
 import { Bookmark } from "lucide-react";
 import { useAnimations } from "@/hooks/useAnimations";
+import { useSynced } from "@/hooks/useSynced";
 import { animated } from "react-spring";
 import { AppDispatch } from "@/store/store";
 import { useDispatch } from "react-redux";
@@ -19,8 +20,8 @@ const Save: React.FC<Props> = (post) => {
   const { user } = useUser();
   const { triggerAlert } = useAuthReminder();
   const { triggerAnimation, triggerStyle } = useAnimations();
-  const [save, setSave] = useState(isSaved);
-  const [savedNum, setSavedNum] = useState<number>(saved);
+  const [save, setSave] = useSynced(isSaved);
+  const [savedNum, setSavedNum] = useSynced(saved);
   const dispatch: AppDispatch = useDispatch();
 
   const handleSave = async (e: React.MouseEvent<HTMLDivElement>) => {

@@ -1,10 +1,10 @@
 import { Metadata } from "next";
-import HomePage from "./HomePage";
+import { tabTitles } from "@/constants/tabs";
 
 export const metadata: Metadata = {
-  title: "Inicio • Feedgames",
+  title: tabTitles["/home"],
 };
 
 export default function Page() {
-  return <HomePage />;
+  return null;
 }

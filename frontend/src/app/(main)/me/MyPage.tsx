@@ -1,32 +1,32 @@
 "use client";
 
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import Error from "@/components/Layout/Error";
 import ProfileHeader from "@/components/Profile/ProfileHeader";
 import PostContainer from "@/components/Layout/PostContainer";
 import Title from "@/components/Layout/Title";
 import Card from "@/components/Layout/Card";
 import { useUser } from "@/context/AuthContext";
-import { fetchPosts, fetchUserSuccess } from "@/store/userSlice";
+import { fetchPosts, fetchUser, fetchUserSuccess } from "@/store/userSlice";
 import { ProfileLoader } from "@/components/Layout/Loaders";
 import { AppDispatch, RootState } from "@/store/store";
 import { useDispatch, useSelector } from "react-redux";
-import { User } from "@/interfaces/User";
+import { defaultUser } from "@/interfaces/User";
 
-interface Props extends User {
-  error?: boolean;
-}
-
-const MyPage: React.FC<Props> = ({ error, ...data }) => {
+const MyPage = () => {
   const { user: userSession } = useUser();
-  const { user, posts, loadingPosts, errorPosts, hasMore } = useSelector(
+  const { user, posts, errorPosts, hasMore } = useSelector(
     (state: RootState) => state.user,
   );
   const dispatch: AppDispatch = useDispatch();
 
   useEffect(() => {
-    if (data) dispatch(fetchUserSuccess({ user: data }));
-  }, []);
+    if (userSession.id === defaultUser.id) return;
+
+    if (!user) dispatch(fetchUserSuccess({ user: userSession }));
+    dispatch(fetchUser(userSession.id));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dispatch, userSession.id]);
 
   useEffect(() => {
     if (posts.length == 0) {
@@ -40,16 +40,26 @@ const MyPage: React.FC<Props> = ({ error, ...data }) => {
     }
   };
 
+  const renderContent = () => {
+    if (errorPosts && posts.length === 0) return <Error />;
+    if (hasMore && posts.length === 0) return <ProfileLoader />;
+    return (
+      <PostContainer
+        posts={posts}
+        getPost={getMorePosts}
+        hasMore={hasMore}
+        failed={!!errorPosts}
+      />
+    );
+  };
+
   return (
     <>
       <Title title={user?.username || "Perfil"} />
       <Card />
       <div className="w-full max-w-2xl pt-14 pb-28 md:pt-0 md:pb-14 md:mt-[11vh] lg:pb-0 z-10">
-        {errorPosts && <Error />}
         {user && <ProfileHeader data={user} />}
-        {loadingPosts && <ProfileLoader />}
-
-        <PostContainer posts={posts} getPost={getMorePosts} hasMore={hasMore} />
+        {renderContent()}
       </div>
     </>
   );

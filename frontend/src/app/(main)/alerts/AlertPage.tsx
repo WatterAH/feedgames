@@ -38,13 +38,14 @@ const AlertPage = () => {
     }
   };
 
-  const RenderContent = () => {
-    if (loading && alerts.length == 0) return <NotifysLoader count={12} />;
-    if (error && alerts.length == 0) return <Error />;
+  const renderContent = () => {
+    if (error && alerts.length === 0) return <Error />;
+    if (hasMore && alerts.length === 0) return <NotifysLoader count={12} />;
     if (alerts.length == 0)
       return <Empty text="Aún no tienes notificaciones" full />;
     return (
       <InfiniteScroll
+        key={`failed-${!!error}`}
         dataLength={alerts.length}
         hasMore={hasMore}
         next={getMoreNotify}
@@ -63,7 +64,7 @@ const AlertPage = () => {
       <Card />
       <div className="w-full max-w-2xl pt-14 pb-28 md:pt-0 md:pb-14 md:mt-[11vh] lg:pb-0 z-10">
         <Invite />
-        <RenderContent />
+        {renderContent()}
       </div>
     </>
   );

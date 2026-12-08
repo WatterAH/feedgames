@@ -15,7 +15,7 @@ const SavedPage = () => {
     "saved",
   );
 
-  const RenderContent = () => {
+  const renderContent = () => {
     if (loading) return <PostsLoader count={8} />;
     if (error) return <Error />;
     return <PostContainer posts={posts} hasMore={hasMore} getPost={getPosts} />;
@@ -26,7 +26,7 @@ const SavedPage = () => {
       <Title title="Guardado" />
       <Card />
       <div className="w-full max-w-2xl pt-14 pb-28 md:pt-0 md:pb-14 md:mt-[11vh] lg:pb-0 z-10">
-        <RenderContent />
+        {renderContent()}
       </div>
     </>
   );

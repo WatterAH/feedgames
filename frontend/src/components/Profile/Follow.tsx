@@ -4,6 +4,7 @@ import { useUser } from "@/context/AuthContext";
 import { defaultUser, User } from "@/interfaces/User";
 import interactionRouter from "@/routes/interactions";
 import { toast } from "sonner";
+import { useSynced } from "@/hooks/useSynced";
 import { useAuthReminder } from "@/context/AuthReminderProvider";
 
 interface Props {
@@ -16,7 +17,7 @@ const Follow: React.FC<Props> = (props) => {
   const { triggerAlert } = useAuthReminder();
   const isSameUser = user.id === id;
   const [editing, setEditing] = useState(false);
-  const [followState, setFollowState] = useState(isSameUser ? true : follow);
+  const [followState, setFollowState] = useSynced(isSameUser ? true : follow);
 
   const handleFollow = async (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();

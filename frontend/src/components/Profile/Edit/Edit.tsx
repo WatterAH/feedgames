@@ -4,6 +4,7 @@ import ImageInput from "./ImageInput";
 import { handleImageChange } from "@/lib/utils";
 import { AppDispatch, RootState } from "@/store/store";
 import { useDispatch, useSelector } from "react-redux";
+import { useSynced } from "@/hooks/useSynced";
 import { updateUser } from "@/store/userSlice";
 import { defaultUser } from "@/interfaces/User";
 import ThemeInput from "./ThemeInput";
@@ -25,13 +26,13 @@ const Edit: React.FC<Props> = ({ open, setOpen }) => {
     useSelector((state: RootState) => state.user.user) || defaultUser;
   const src = data.pfp ? process.env.NEXT_PUBLIC_IMAGES + data.pfp : null;
 
-  const [picture, setPicture] = useState(src);
-  const [name, setName] = useState(data.name);
+  const [picture, setPicture] = useSynced(src);
+  const [name, setName] = useSynced(data.name);
   const [image, setImage] = useState<File | null>(null);
-  const [email, setEmail] = useState(data.email);
-  const [bio, setBio] = useState(data.bio);
-  const [theme, setTheme] = useState(data.theme);
-  const [username, setUsername] = useState(data.username);
+  const [email, setEmail] = useSynced(data.email);
+  const [bio, setBio] = useSynced(data.bio);
+  const [theme, setTheme] = useSynced(data.theme);
+  const [username, setUsername] = useSynced(data.username);
 
   const dispatch: AppDispatch = useDispatch();
 

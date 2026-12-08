@@ -37,7 +37,7 @@ const SearchPage = () => {
     if (user?.id && posts.length == 0) dispatch(fetchTendency(user.id));
   }, [dispatch, user?.id, posts.length]);
 
-  const RenderContent = () => {
+  const renderContent = () => {
     if (loading) return <PostsLoader count={4} />;
     if (error || errorUsers || errorPosts) return <Error />;
 
@@ -70,7 +70,7 @@ const SearchPage = () => {
             <h4 className="text-(--text) px-2">En tendencia</h4>
           )}
         </header>
-        <RenderContent />
+        {renderContent()}
       </div>
     </>
   );

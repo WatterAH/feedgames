@@ -96,8 +96,8 @@ export default inboxSlice.reducer;
 export const fetchParties =
   (userId: string, limit: number) =>
   async (dispatch: AppDispatch, getState: () => RootState) => {
-    const { hasMore, page } = getState().inbox;
-    if (!hasMore) return;
+    const { hasMore, page, loading } = getState().inbox;
+    if (!hasMore || loading) return;
 
     try {
       dispatch(fetchPartiesStart());

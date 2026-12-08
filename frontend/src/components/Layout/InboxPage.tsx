@@ -17,7 +17,7 @@ import { PartiesLoader } from "./Loaders";
 export default function InboxPage() {
   const { user } = useUser();
   const dispatch: AppDispatch = useDispatch();
-  const { parties, hasMore, loading } = useSelector(
+  const { parties, hasMore, loading, error } = useSelector(
     (state: RootState) => state.inbox,
   );
 
@@ -50,10 +50,11 @@ export default function InboxPage() {
             <New />
           </div>
         </header>
-        {loading ? (
+        {hasMore && !error && parties.length === 0 ? (
           <PartiesLoader />
         ) : (
           <InfiniteScroll
+            key={`failed-${!!error}`}
             className="mt-3"
             dataLength={parties.length}
             hasMore={hasMore}

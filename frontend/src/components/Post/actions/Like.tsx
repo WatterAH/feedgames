@@ -1,9 +1,10 @@
-import React, { useState } from "react";
+import React from "react";
 import { useUser } from "@/context/AuthContext";
 import interactionRouter from "@/routes/interactions";
 import { Heart } from "lucide-react";
 import { animated } from "react-spring";
 import { useAnimations } from "@/hooks/useAnimations";
+import { useSynced } from "@/hooks/useSynced";
 import { AppDispatch } from "@/store/store";
 import { useDispatch } from "react-redux";
 import { updatePostInteraction } from "@/store/actions";
@@ -19,8 +20,8 @@ const Like: React.FC<Props> = (post) => {
   const { user } = useUser();
   const { triggerAlert } = useAuthReminder();
   const { triggerAnimation, triggerStyle } = useAnimations();
-  const [like, setLike] = useState(isLiked);
-  const [likedNum, setLikedNum] = useState(liked);
+  const [like, setLike] = useSynced(isLiked);
+  const [likedNum, setLikedNum] = useSynced(liked);
   const dispatch: AppDispatch = useDispatch();
 
   const handleLike = async (e: React.MouseEvent<HTMLDivElement>) => {

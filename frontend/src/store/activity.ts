@@ -94,8 +94,8 @@ export default activitySlice.reducer;
 export const fetchAlerts =
   (userId: string, limit: number) =>
   async (dispatch: AppDispatch, getState: () => RootState) => {
-    const { hasMore, page } = getState().activity;
-    if (!hasMore) return;
+    const { hasMore, page, loading } = getState().activity;
+    if (!hasMore || loading) return;
 
     try {
       dispatch(fetchAlertsStart());

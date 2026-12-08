@@ -56,7 +56,7 @@ const Player: React.FC<Props> = (props) => {
         if (closed || !containerRef.current) return;
 
         const element = document.createElement("div");
-        containerRef.current.append(element);
+        containerRef.current.replaceChildren(element);
 
         player = new Player(element, {
           width: "100%",

@@ -1,10 +1,10 @@
 import { Metadata } from "next";
-import SavedPage from "./SearchPage";
+import { tabTitles } from "@/constants/tabs";
 
 export const metadata: Metadata = {
-  title: "Buscar • Feedgames",
+  title: tabTitles["/search"],
 };
 
 export default function Page() {
-  return <SavedPage />;
+  return null;
 }

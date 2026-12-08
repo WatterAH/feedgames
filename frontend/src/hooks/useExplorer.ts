@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { PostInterface } from "@/interfaces/Post";
 import { User } from "@/interfaces/User";
 import postRouter from "@/routes/post";
@@ -47,10 +47,13 @@ export const useSearchUsers = (
   const [resultsUsers, setResultsUsers] = useState<User[]>([]);
   const [loadUsers, setLoadUsers] = useState(false);
   const [errorUsers, setErrorUsers] = useState(false);
+  const searched = useRef("");
 
   useEffect(() => {
     if (searchTerm.trim().length === 0 || !userId) {
+      searched.current = "";
       setResultsUsers([]);
+      setErrorUsers(false);
       setCurrent && setCurrent("");
       return;
     }
@@ -59,10 +62,12 @@ export const useSearchUsers = (
       if (searchTerm.trim().length < displayAt) return;
       if (searchTerm.trim().includes("%")) return;
 
-      setLoadUsers(true);
+      setErrorUsers(false);
+      setLoadUsers(searched.current !== searchTerm);
       try {
         const users = await getUsers(searchTerm, userId);
         setResultsUsers(users);
+        searched.current = searchTerm;
       } catch (error: any) {
         setErrorUsers(true);
         throw new Error(error.message);
@@ -81,16 +86,19 @@ export const useSearchPosts = (term: string, userId: string) => {
   const [resultsPosts, setResultsPosts] = useState<PostInterface[]>([]);
   const [loadPosts, setLoadPosts] = useState(false);
   const [errorPosts, setErrorPosts] = useState(false);
+  const searched = useRef("");
 
   const getPosts = useCallback(async () => {
+    setErrorPosts(false);
     if (term.length === 0 || !userId) {
       return;
     }
 
     try {
-      setLoadPosts(true);
+      setLoadPosts(searched.current !== term);
       const posts = await getCurrentTerm(term, userId);
       setResultsPosts(posts);
+      searched.current = term;
     } catch (error: any) {
       setErrorPosts(true);
       throw new Error(error.message);

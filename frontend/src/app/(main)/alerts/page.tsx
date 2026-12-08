@@ -1,10 +1,10 @@
 import { Metadata } from "next";
-import AlertPage from "./AlertPage";
+import { tabTitles } from "@/constants/tabs";
 
 export const metadata: Metadata = {
-  title: "Notificaciones • Feedgames",
+  title: tabTitles["/alerts"],
 };
 
-export default async function Page() {
-  return <AlertPage />;
+export default function Page() {
+  return null;
 }
