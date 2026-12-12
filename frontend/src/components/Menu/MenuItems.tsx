@@ -18,7 +18,7 @@ import { useAuthReminder } from "@/context/AuthReminderProvider";
 import { Tab } from "@/constants/tabs";
 import { cn } from "@/lib/utils";
 
-const paths = ["/home", "/search", "", "/party", "/alerts", "/me"];
+const paths = ["/home", "/search", "", "/alerts", "/me"];
 
 interface Props {
   handleOpen: () => void;
@@ -78,7 +78,7 @@ const MenuItems: React.FC<Props> = ({ handleOpen }) => {
         aria-hidden
         style={{ transform: `translateX(${current * 100}%)` }}
         className={cn(
-          "absolute inset-y-0 left-0 w-1/6 rounded-full bg-(--text)/10 transition-all duration-300 ease-out md:hidden",
+          "absolute inset-y-0 left-0 w-1/5 rounded-full bg-(--text)/10 transition-all duration-300 ease-out md:hidden",
           current === -1 && "opacity-0",
         )}
       />
@@ -107,6 +107,7 @@ const MenuItems: React.FC<Props> = ({ handleOpen }) => {
         Icon={MessageCircle}
         onClick={inbox}
         showBadge={newMessage}
+        desktopOnly
       />
       <Item
         href="/alerts"

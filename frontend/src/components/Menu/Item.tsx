@@ -12,6 +12,7 @@ interface Props {
   onClick: () => void;
   showBadge?: boolean;
   boxed?: boolean;
+  desktopOnly?: boolean;
 }
 
 const Item: React.FC<Props> = ({
@@ -21,6 +22,7 @@ const Item: React.FC<Props> = ({
   onClick,
   showBadge,
   boxed,
+  desktopOnly,
 }) => {
   const { user } = useUser();
   const logged = user.id !== defaultUser.id;
@@ -34,7 +36,10 @@ const Item: React.FC<Props> = ({
 
   return (
     <Link
-      className="relative flex-1 md:flex-none"
+      className={cn(
+        "relative flex-1 md:flex-none",
+        desktopOnly && "max-md:hidden",
+      )}
       href={logged || !blocked ? href : ""}
       prefetch={false}
       onNavigate={handleNavigate}
