@@ -11,11 +11,11 @@ import { excluded } from "../libs/blocks";
 class PostService {
   private readonly table = "posts" as const;
   private readonly query =
-    "*, liked(id_user), saved(id_user), votes(id_user, option), user:users(id, username, pfp, name, followers:follows!follows_id_followed_fkey(id_follower)), responsed:posts!parentId(count), content(type, data)" as const;
+    "*, liked(id_user), saved(id_user), votes(id_user, option), user:users(id, username, pfp, name, bot, followers:follows!follows_id_followed_fkey(id_follower)), responsed:posts!parentId(count), content(type, data)" as const;
   private readonly replyQuery =
     `${this.query}, parent:parentId(${this.query})` as const;
   private readonly mediaQuery =
-    "*, liked(id_user), saved(id_user), votes(id_user, option), user:users(id, username, pfp, name, followers:follows!follows_id_followed_fkey(id_follower)), responsed:posts!parentId(count), content!inner(type, data)" as const;
+    "*, liked(id_user), saved(id_user), votes(id_user, option), user:users(id, username, pfp, name, bot, followers:follows!follows_id_followed_fkey(id_follower)), responsed:posts!parentId(count), content!inner(type, data)" as const;
 
   async list(
     limit: number,

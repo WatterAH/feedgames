@@ -3,7 +3,7 @@ import Link from "next/link";
 import Edit from "./Edit";
 import { PostInterface } from "@/interfaces/Post";
 import { interval } from "@/lib/date";
-import { BadgeCheck } from "lucide-react";
+import Badge from "../Layout/Badge";
 import { stopPropagation } from "@/lib/utils";
 import Options from "./Options";
 
@@ -13,7 +13,7 @@ interface Props {
 
 const Header: React.FC<Props> = ({ data }) => {
   const { id, user_id, user, order, edited } = data;
-  const { username, followers } = user;
+  const { username, followers, bot } = user;
   const [editing, setEditing] = useState(false);
   const date = interval(order, "short");
 
@@ -26,12 +26,7 @@ const Header: React.FC<Props> = ({ data }) => {
               <p className="hover:underline text-sm font-semibold">
                 {username}
               </p>
-              {followers > 2 && (
-                <BadgeCheck
-                  fill="#38bdf8"
-                  className="text-white h-4 w-4 mt-1"
-                />
-              )}
+              <Badge bot={bot} followers={followers} />
             </span>
           </Link>
           <p className="text-(--placeholder) text-xs mt-1">{date}</p>

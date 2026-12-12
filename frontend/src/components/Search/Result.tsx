@@ -2,7 +2,7 @@ import React from "react";
 import Follow from "@/components/Profile/Follow";
 import ProfilePicture from "@/components/Profile/ProfilePicture";
 import { User } from "@/interfaces/User";
-import { BadgeCheck } from "lucide-react";
+import Badge from "../Layout/Badge";
 import { useRouter } from "next/navigation";
 import { useUser } from "@/context/AuthContext";
 
@@ -13,7 +13,7 @@ interface Props {
 const Result: React.FC<Props> = ({ data }) => {
   const router = useRouter();
   const { user } = useUser();
-  const { id, name, username, pfp, followers } = data;
+  const { id, name, username, pfp, followers, bot } = data;
 
   const handleClick = () => {
     router.push(`/u/${id}`);
@@ -27,11 +27,9 @@ const Result: React.FC<Props> = ({ data }) => {
       <div className="flex items-center gap-x-3">
         <ProfilePicture userId={id} h={40} w={40} src={pfp} />
         <div className="">
-          <span className="flex items-center">
+          <span className="flex items-center gap-x-1">
             <p className="font-semibold text-(--text)">{username}</p>
-            {followers > 2 && (
-              <BadgeCheck fill="#38bdf8" className="h-4 mt-1 text-white" />
-            )}
+            <Badge bot={bot} followers={followers} />
           </span>
           <p className="text-(--placeholder) text-sm">{name}</p>
         </div>

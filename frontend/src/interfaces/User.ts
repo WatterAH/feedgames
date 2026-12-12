@@ -38,6 +38,7 @@ export interface User {
   created_at: string;
   followed: number;
   followers: number;
+  bot?: boolean;
   password: string;
   email: string;
   follow: boolean;
