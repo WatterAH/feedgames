@@ -27,7 +27,7 @@ const Sheet: React.FC<Props> = ({ open, setOpen, title, children }) => {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent
         showCloseButton={false}
-        className="sm:max-w-xl p-0 gap-0 overflow-hidden"
+        className="flex flex-col sm:max-w-xl max-h-[90dvh] p-0 gap-0 overflow-hidden"
       >
         <DialogTitle className="sr-only">{title}</DialogTitle>
         {children}
