@@ -15,7 +15,7 @@ const Theme: React.FC<Props> = ({ image, video }) => {
   const handlePlaying = () => setPlaying(true);
 
   return (
-    <div className="relative h-full overflow-hidden lg:rounded-t-3xl">
+    <div className="relative h-full overflow-hidden md:rounded-t-3xl">
       <Image
         fill
         priority

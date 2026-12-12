@@ -21,7 +21,7 @@ const ProfilePage: React.FC<Props> = ({ error, ...data }) => {
     <>
       <Title title={data.username} />
       <Card />
-      <div className="w-full max-w-2xl pb-28 md:pb-14 md:mt-[11vh] lg:pb-0 z-10">
+      <div className="w-full max-w-2xl pb-28 md:pb-14 md:mt-[10vh] lg:pb-0 z-10">
         {error ? (
           <Error />
         ) : (
