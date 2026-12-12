@@ -146,69 +146,82 @@
 }
 
 .theme-cherry {
-  --background: #ffcbd2 !important;
-  --foreground: #ffd9e3 !important;
-  --border: #f8b7c3 !important;
-  --text: #7a296e !important;
-  --menu-icon: #b76375 !important;
-  --hover: #f3a7b6 !important;
-  --loader: #bf7a8e !important;
-  --placeholder: #d68b9a !important;
+  --background: #fee0eb !important;
+  --foreground: #fef4f7 !important;
+  --border: #f2d2de !important;
+  --hover: #fee8ef !important;
+  --loader: #edd0da !important;
+  --menu-icon: #b58194 !important;
+  --placeholder: #926074 !important;
+  --text: #4e1530 !important;
 }
 
 .theme-menta {
-  --background: #b4f1eb !important;
-  --foreground: #e0f9f6 !important;
-  --border: #b2e9e6 !important;
-  --text: #105c47 !important;
-  --menu-icon: #4da88d !important;
-  --hover: #77d1c9 !important;
-  --loader: #4bb8a1 !important;
-  --placeholder: #75b09e !important;
+  --background: #d5f1ea !important;
+  --foreground: #effaf7 !important;
+  --border: #c6e4dd !important;
+  --hover: #def4ef !important;
+  --loader: #c5e0da !important;
+  --menu-icon: #689f93 !important;
+  --placeholder: #487d73 !important;
+  --text: #01362f !important;
 }
 
 .theme-vanilla {
-  --background: #f3e6c2 !important;
-  --foreground: #fff7dd !important;
-  --border: #fbe8c6 !important;
-  --text: #4a2f0a !important;
-  --menu-icon: #b38547 !important;
-  --hover: #f5cc7a !important;
-  --loader: #d8b06e !important;
-  --placeholder: #c6a778 !important;
+  --background: #f4e8d0 !important;
+  --foreground: #fbf6ec !important;
+  --border: #e8dbc0 !important;
+  --hover: #f7eeda !important;
+  --loader: #e4d8c0 !important;
+  --menu-icon: #a68f60 !important;
+  --placeholder: #846e40 !important;
+  --text: #3c2b00 !important;
 }
 
 .theme-fern {
-  --background: #212d27 !important;
-  --foreground: #2c3b33 !important;
-  --border: #3a4b44 !important;
-  --text: #e4f1e7 !important;
-  --menu-icon: #758c7f !important;
-  --hover: #3b4a42 !important;
-  --loader: #4e5e53 !important;
-  --placeholder: #9a9f8b !important;
+  --background: #08130c !important;
+  --foreground: #16211a !important;
+  --border: #29332c !important;
+  --hover: #101b14 !important;
+  --loader: #344138 !important;
+  --menu-icon: #677a6d !important;
+  --placeholder: #92a497 !important;
+  --text: #f0f5f1 !important;
 }
 
 .theme-shade {
-  --background: #1a0f23 !important;
-  --foreground: #26182f !important;
-  --border: #372343 !important;
-  --text: #f9f2f0 !important;
-  --menu-icon: #ab88c1 !important;
-  --hover: #40264b !important;
-  --loader: #7e5d9d !important;
-  --placeholder: #a07fa5 !important;
+  --background: #140d1b !important;
+  --foreground: #211a2a !important;
+  --border: #332d3b !important;
+  --hover: #1b1523 !important;
+  --loader: #41394a !important;
+  --menu-icon: #7a6f89 !important;
+  --placeholder: #a399b1 !important;
+  --text: #f5f2f9 !important;
 }
 
 .theme-abyss {
-  --background: #0e141b !important;
-  --foreground: #18232e !important;
-  --border: #1c2936 !important;
-  --text: #e4f2fc !important;
-  --menu-icon: #8193a8 !important;
-  --hover: #1f3647 !important;
-  --loader: #3a4b5c !important;
-  --placeholder: #8b9cb3 !important;
+  --background: #07121b !important;
+  --foreground: #141f29 !important;
+  --border: #27323b !important;
+  --hover: #0e1a23 !important;
+  --loader: #323f4a !important;
+  --menu-icon: #647788 !important;
+  --placeholder: #8fa1b0 !important;
+  --text: #eff4f9 !important;
+}
+
+body {
+  --primary: var(--text);
+  --primary-foreground: var(--foreground);
+  --secondary: var(--foreground);
+  --secondary-foreground: var(--text);
+  --muted: var(--foreground);
+  --muted-foreground: var(--placeholder);
+  --accent: var(--foreground);
+  --accent-foreground: var(--text);
+  --ring: var(--menu-icon);
+  --input: var(--border);
 }
 
 /* 5. SKELETON */

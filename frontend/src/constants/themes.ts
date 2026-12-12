@@ -81,27 +81,27 @@ export const appareances = [
     name: "Mint",
     classname: "theme-menta",
     colors: {
-      background: "#b4f1eb",
-      foreground: "#e0f9f6",
-      placeholder: "75b09e",
+      background: "#d5f1ea",
+      foreground: "#effaf7",
+      placeholder: "487d73",
     },
   },
   {
     name: "Cherry",
     classname: "theme-cherry",
     colors: {
-      background: "#ffcbd2",
-      foreground: "#ffd9e3",
-      placeholder: "d68b9a",
+      background: "#fee0eb",
+      foreground: "#fef4f7",
+      placeholder: "926074",
     },
   },
   {
     name: "Vanilla",
     classname: "theme-vanilla",
     colors: {
-      background: "#f3e6c2",
-      foreground: "#fff7dd",
-      placeholder: "c6a778",
+      background: "#f4e8d0",
+      foreground: "#fbf6ec",
+      placeholder: "846e40",
     },
   },
   {
@@ -117,27 +117,27 @@ export const appareances = [
     name: "Fern",
     classname: "theme-fern",
     colors: {
-      background: "#212d27",
-      foreground: "#2c3b33",
-      placeholder: "9a9f8b",
+      background: "#08130c",
+      foreground: "#16211a",
+      placeholder: "92a497",
     },
   },
   {
     name: "Shade",
     classname: "theme-shade",
     colors: {
-      background: "#1a0f23",
-      foreground: "#26182f",
-      placeholder: "a07fa5",
+      background: "#140d1b",
+      foreground: "#211a2a",
+      placeholder: "a399b1",
     },
   },
   {
     name: "Abyss",
     classname: "theme-abyss",
     colors: {
-      background: "#0e141b",
-      foreground: "#18232e",
-      placeholder: "8b9cb3",
+      background: "#07121b",
+      foreground: "#141f29",
+      placeholder: "8fa1b0",
     },
   },
 ];
