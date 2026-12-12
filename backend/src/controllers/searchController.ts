@@ -11,7 +11,7 @@ class SearchController {
       const searchTerm = req.query.searchTerm as string;
       const userId: string = res.locals.userId;
 
-      const hidden = await socialService.blocked(userId);
+      const hidden = await socialService.hidden(userId);
 
       const query = await postService.search(searchTerm, hidden);
       if (query.error) return sendError(res, query.error.message, 400);
@@ -28,7 +28,7 @@ class SearchController {
     try {
       const userId: string = res.locals.userId;
 
-      const hidden = await socialService.blocked(userId);
+      const hidden = await socialService.hidden(userId);
 
       const query = await postService.top(10, hidden);
       if (query.error) return sendError(res, query.error.message, 400);
@@ -47,7 +47,7 @@ class SearchController {
       const searchTerm = req.query.searchTerm as string;
       const userId: string = res.locals.userId;
 
-      const hidden = await socialService.blocked(userId);
+      const hidden = await socialService.hidden(userId);
 
       const query = await userService.find(searchTerm, "search");
       if (query.error) return sendError(res, query.error.message, 400);

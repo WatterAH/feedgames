@@ -9,6 +9,7 @@ import { getContent, processPost } from "../libs/server";
 import files from "../libs/files";
 import alertService from "../service/alertService";
 import socialService from "../service/socialService";
+import userService from "../service/userService";
 
 const translator = shortUUID();
 
@@ -26,9 +27,14 @@ class PostController {
 
       const postId = translator.toUUID(id);
 
+      const deactivated = await userService.deactivated();
+
       const query = await postService.find(postId);
       if (query.error) return sendError(res, query.error.message, 400);
       if (!query.data) return sendError(res, "Not found", 404);
+
+      const isGone = deactivated.includes(query.data.user_id);
+      if (isGone) return sendError(res, "Not found", 404);
 
       const post = processPost(query.data, userId);
 
@@ -49,7 +55,7 @@ class PostController {
       const page = parseInt(rawpage, 10);
       const limit = parseInt(rawlimit, 10);
 
-      const hidden = await socialService.blocked(userId);
+      const hidden = await socialService.hidden(userId);
 
       let query;
 
@@ -59,6 +65,9 @@ class PostController {
           break;
         case "user": {
           const author = translator.toUUID(profileId);
+          const deactivated = await userService.deactivated();
+          if (deactivated.includes(author)) return sendSuccess(res, []);
+
           query = await postService.from(author, limit, page);
           break;
         }
@@ -74,10 +83,12 @@ class PostController {
       if (query.error) return sendError(res, query.error.message, 400);
       if (!query.data) return sendError(res, "Not found", 404);
 
-      const posts = query.data.map((post) => processPost(post, userId));
+      const posts = query.data
+        .filter((post) => !hidden.includes(post.user_id))
+        .map((post) => processPost(post, userId));
+
       return sendSuccess(res, posts);
     } catch (error: any) {
-      console.log(error);
       return sendError(res, error.message, 500);
     }
   }
@@ -93,7 +104,7 @@ class PostController {
       const limit = parseInt(rawlimit, 10);
       const page = parseInt(rawpage, 10);
 
-      const hidden = await socialService.blocked(userId);
+      const hidden = await socialService.hidden(userId);
 
       const query = await postService.replies(parentId, limit, page, hidden);
       if (query.error) return sendError(res, query.error.message, 400);

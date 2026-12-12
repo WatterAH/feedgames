@@ -32,6 +32,16 @@ class AuthValidator {
 
     next();
   }
+
+  purge(req: Request, res: Response, next: NextFunction) {
+    const key = process.env.PURGE_KEY;
+
+    if (!key || req.headers["x-purge-key"] !== key) {
+      return sendError(res, "Unauthorized", 401);
+    }
+
+    next();
+  }
 }
 
 export default new AuthValidator();

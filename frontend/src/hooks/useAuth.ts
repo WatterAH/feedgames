@@ -20,13 +20,18 @@ export const useLogin = () => {
       try {
         setLoading(true);
         const data = await userRouter.auth(username, password);
-        const { user, token } = data;
+        const { user, token, restored } = data;
         login(user);
         setCookie("token", token, {
           path: "/",
           expires: getExpirationDate(),
         });
-        toast(`Iniciaste sesión como ${user.username}`);
+
+        if (restored) {
+          toast.success("¡Recuperaste tu cuenta! Ya no se va a eliminar");
+        } else {
+          toast(`Iniciaste sesión como ${user.username}`);
+        }
         router.push("/");
       } catch (error: any) {
         const { message } = error;

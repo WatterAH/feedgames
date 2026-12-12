@@ -42,6 +42,15 @@ class PushService {
     return !error;
   }
 
+  async clear(userId: string): Promise<boolean> {
+    const { error } = await supabase
+      .from(this.table)
+      .delete()
+      .eq("user_id", userId);
+
+    return !error;
+  }
+
   async expire(endpoint: string): Promise<boolean> {
     const { error } = await supabase
       .from(this.table)

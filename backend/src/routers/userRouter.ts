@@ -18,6 +18,7 @@ userRouter.put(
   userValidator.put,
   userController.updateProfile,
 );
+userRouter.delete("/", authValidator.required, userController.deactivate);
 userRouter.post("/auth", userController.auth);
 userRouter.post("/refresh/:token", userController.checkToken);
 

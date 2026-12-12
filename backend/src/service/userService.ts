@@ -1,5 +1,5 @@
 import { PostgrestError } from "@supabase/supabase-js";
-import { User, UserIdentifier } from "../interfaces/User";
+import { ExpiredUser, User, UserIdentifier } from "../interfaces/User";
 import { mailData } from "../libs/recover-mail";
 import { transporter } from "../middlewares/config";
 import { supabase } from "../middlewares/connection";
@@ -60,6 +60,35 @@ class UserService {
       .eq("id", id)
       .select(this.query)
       .single();
+
+    return { data, error };
+  }
+
+  async delete(id: string) {
+    const { error } = await supabase.from(this.table).delete().eq("id", id);
+
+    return !error;
+  }
+
+  async deactivated(): Promise<string[]> {
+    const { data, error } = await supabase
+      .from(this.table)
+      .select("id")
+      .not("delete_at", "is", null);
+
+    if (error) return [];
+
+    return data.map((row) => row.id);
+  }
+
+  async expired(): Promise<{
+    data: ExpiredUser[] | null;
+    error: PostgrestError | null;
+  }> {
+    const { data, error } = await supabase
+      .from(this.table)
+      .select("id, pfp, posts(content(type, data))")
+      .lt("delete_at", new Date().toISOString());
 
     return { data, error };
   }

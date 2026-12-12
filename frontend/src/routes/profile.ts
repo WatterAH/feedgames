@@ -16,11 +16,15 @@ class UserRouter {
   async auth(
     username: string,
     password: string,
-  ): Promise<{ user: User; token: string }> {
+  ): Promise<{ user: User; token: string; restored: boolean }> {
     return request.post(
       `${this.url}/auth`,
       JSON.stringify({ username, password }),
     );
+  }
+
+  deactivate(password: string): Promise<{ deleteAt: string }> {
+    return request.delete(this.url, { password });
   }
 
   async refresh(token: string): Promise<{ user: User; token: string }> {

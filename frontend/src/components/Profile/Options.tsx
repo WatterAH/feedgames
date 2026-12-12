@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import Image from "next/image";
 import Report from "../Report/Report";
 import Confirm from "../Block/Confirm";
+import Delete from "./Delete";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -28,6 +29,7 @@ import {
   Share,
   UserRoundCheck,
   UserRoundCog,
+  UserRoundX,
 } from "lucide-react";
 import valRouter from "@/routes/valorant";
 
@@ -45,6 +47,7 @@ const Options: React.FC<Props> = ({ userId, username, isBlocked }) => {
   const [_c, setCookie, removeCookie] = useCookies();
   const [reporting, setReporting] = useState(false);
   const [blocking, setBlocking] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const sameUser = user.id === userId;
 
   const handleReport = () => {
@@ -162,12 +165,20 @@ const Options: React.FC<Props> = ({ userId, username, isBlocked }) => {
                 Cerrar sesión
                 <LogOut />
               </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => setDeleting(true)}
+                className="text-red-400"
+              >
+                Eliminar cuenta
+                <UserRoundX />
+              </DropdownMenuItem>
             </DropdownMenuGroup>
           )}
         </DropdownMenuContent>
       </DropdownMenu>
 
       <Report open={reporting} setOpen={setReporting} target={{ userId }} />
+      <Delete open={deleting} setOpen={setDeleting} onDeleted={exitHadler} />
       <Confirm
         open={blocking}
         setOpen={setBlocking}

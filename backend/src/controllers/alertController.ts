@@ -14,7 +14,7 @@ class AlertController {
       const page = parseInt(rawpage, 10);
       const limit = parseInt(rawlimit, 10);
 
-      const hidden = await socialService.blocked(userId);
+      const hidden = await socialService.hidden(userId);
 
       const alerts = await alertService.list(userId, limit, page, hidden);
       if (alerts.error) return sendError(res, alerts.error.message, 400);

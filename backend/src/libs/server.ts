@@ -2,7 +2,7 @@ import shortUUID from "short-uuid";
 import { isOpen } from "./polls";
 import { Poll } from "../interfaces/Poll";
 import { PostContent, PostInterface, Vote } from "../interfaces/Post";
-import { User } from "../interfaces/User";
+import { ExpiredUser, User } from "../interfaces/User";
 import { Alert } from "../interfaces/Alert";
 
 const translator = shortUUID();
@@ -78,7 +78,8 @@ export const processUser = (
   requestId: string,
   blocked: string[] = [],
 ) => {
-  const { id, followers, followed, password, email, ...rest } = user;
+  const { id, followers, followed, password, email, delete_at, ...rest } =
+    user;
   const isOwner = id === requestId;
 
   return {
@@ -163,4 +164,19 @@ export const processMessage = (message: any) => {
     },
     ...rest,
   };
+};
+
+export const getImages = (user: ExpiredUser) => {
+  const contents = user.posts.map((post) => {
+    const content = post.content;
+    return Array.isArray(content) ? content[0] : content;
+  });
+
+  return contents
+    .map((content) => {
+      if (content?.type === "image") return content.data.url;
+      if (content?.type === "clip") return content.data.image;
+      return null;
+    })
+    .filter((name): name is string => !!name);
 };

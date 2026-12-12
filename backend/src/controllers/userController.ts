@@ -3,6 +3,7 @@ import shortUUID from "short-uuid";
 import bcryptjs from "bcryptjs";
 import userService from "../service/userService";
 import socialService from "../service/socialService";
+import pushService from "../service/pushService";
 import { User } from "../interfaces/User";
 import { processUser } from "../libs/server";
 import { Request, Response } from "express";
@@ -10,6 +11,8 @@ import { sendError, sendSuccess } from "../libs/responseHandler";
 import { createAccessToken, validateToken } from "../libs/token";
 
 const translator = shortUUID();
+
+const deletionDelay = 30 * 24 * 60 * 60 * 1000; // 30 days
 
 class UserController {
   async getProfileById(req: Request, res: Response) {
@@ -24,6 +27,9 @@ class UserController {
       const query = await userService.find(profileId, "id");
       if (query.error) return sendError(res, query.error.message, 400);
       if (!query.data) return sendError(res, "Not found", 404);
+
+      const isGone = !!query.data.delete_at && profileId !== userId;
+      if (isGone) return sendError(res, "Not found", 404);
 
       const result = processUser(query.data, userId, blocked);
       return sendSuccess(res, result);
@@ -90,9 +96,15 @@ class UserController {
         return sendError(res, "Verifica tus credenciales", 401);
       }
 
+      const restored = !!data.delete_at;
+      if (restored) {
+        const user = await userService.update(data.id, { delete_at: null });
+        if (user.error) return sendError(res, user.error.message, 500);
+      }
+
       const result = processUser(data, data.id);
       const token = await createAccessToken({ id: result.id });
-      return sendSuccess(res, { user: result, token });
+      return sendSuccess(res, { user: result, token, restored });
     } catch (error: any) {
       return sendError(res, error.message, 500);
     }
@@ -109,10 +121,40 @@ class UserController {
       const user = await userService.find(userId, "id");
       if (user.error) return sendError(res, user.error.message, 400);
       if (!user.data) return sendError(res, "Not found", 404);
+      if (user.data.delete_at) return sendError(res, "Unauthorized", 401);
 
       const result = processUser(user.data, userId);
 
       return sendSuccess(res, { user: result, token });
+    } catch (error: any) {
+      return sendError(res, error.message, 500);
+    }
+  }
+
+  async deactivate(req: Request, res: Response) {
+    try {
+      const { password } = req.body;
+      const userId: string = res.locals.userId;
+
+      const query = await userService.find(userId, "id");
+      if (query.error) return sendError(res, query.error.message, 400);
+      if (!query.data) return sendError(res, "Not found", 404);
+
+      const hash = query.data.password;
+      const validPassword = await bcryptjs.compare(password ?? "", hash);
+      if (!validPassword) {
+        return sendError(res, "La contraseña no coincide", 403);
+      }
+
+      const delete_at = new Date(Date.now() + deletionDelay).toISOString();
+
+      const user = await userService.update(userId, { delete_at });
+      if (user.error) return sendError(res, user.error.message, 500);
+      if (!user.data) return sendError(res, "Not found", 404);
+
+      await pushService.clear(userId);
+
+      return sendSuccess(res, { deleteAt: delete_at });
     } catch (error: any) {
       return sendError(res, error.message, 500);
     }

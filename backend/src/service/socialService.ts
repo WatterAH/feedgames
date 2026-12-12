@@ -1,5 +1,6 @@
 import { supabase } from "../middlewares/connection";
 import { Report } from "../interfaces/Report";
+import userService from "./userService";
 
 class SocialService {
   private readonly duplicate = "23505";
@@ -77,6 +78,15 @@ class SocialService {
     if (error) return [];
 
     return data.map((row) => row.id_blocked);
+  }
+
+  async hidden(userId: string): Promise<string[]> {
+    const [blocked, deactivated] = await Promise.all([
+      this.blocked(userId),
+      userService.deactivated(),
+    ]);
+
+    return [...blocked, ...deactivated];
   }
 
   async isBlocked(userId: string, others: string[]): Promise<boolean> {

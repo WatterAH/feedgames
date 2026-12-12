@@ -121,6 +121,7 @@ describe("session", () => {
     ["GET", "/posts/list/liked?page=0&limit=10"],
     ["GET", "/posts/list/saved?page=0&limit=10"],
     ["PUT", `/users/${owner}`],
+    ["DELETE", "/users"],
     ["GET", `/parties/list/${owner}`],
     ["GET", `/parties/${resource}`],
     ["POST", "/parties/create"],
@@ -364,6 +365,115 @@ describe("alerts and social", () => {
     const body = { followerId: owner, followedId: resource };
     await call("POST", "/social/follow", strangerToken, body);
     assert.deepEqual(follow.mock.calls[0].arguments, [strangerId, resourceId]);
+  });
+});
+
+describe("account deletion", () => {
+  const leaving = { ...user, delete_at: "2027-01-01T00:00:00.000Z" };
+
+  it("asks for the password before scheduling the deletion", async () => {
+    const password = await bcryptjs.hash("secret", 4);
+    mock.method(userService, "find", ok({ ...user, password }));
+    const update = mock.method(userService, "update", ok(user));
+    const clear = mock.method(pushService, "clear", async () => true);
+
+    const wrong = { password: "nope" };
+    const denied = await call("DELETE", "/users", ownerToken, wrong);
+    assert.equal(denied.status, 403);
+    assert.equal(update.mock.callCount(), 0);
+
+    const before = Date.now();
+    const right = { password: "secret" };
+    const allowed = await call("DELETE", "/users", ownerToken, right);
+    assert.equal(allowed.status, 200);
+
+    const [id, data]: any[] = update.mock.calls[0].arguments;
+    const days = (Date.parse(data.delete_at) - before) / 86_400_000;
+    assert.equal(id, ownerId);
+    assert.ok(days > 29.99 && days < 30.01);
+    assert.deepEqual(clear.mock.calls[0].arguments, [ownerId]);
+  });
+
+  it("restores the account when you log in again", async () => {
+    const password = await bcryptjs.hash("secret", 4);
+    mock.method(userService, "find", ok({ ...leaving, password }));
+    const update = mock.method(userService, "update", ok(user));
+
+    const body = { username: "sam", password: "secret" };
+    const res = await call("POST", "/users/auth", "", body);
+    assert.equal(res.data.restored, true);
+    assert.equal(res.data.user.delete_at, undefined);
+    assert.deepEqual(update.mock.calls[0].arguments, [
+      ownerId,
+      { delete_at: null },
+    ]);
+  });
+
+  it("does not restore with an old session", async () => {
+    mock.method(userService, "find", ok(leaving));
+    const update = mock.method(userService, "update", ok(user));
+
+    const res = await call("POST", `/users/refresh/${ownerToken}`);
+    assert.equal(res.status, 401);
+    assert.equal(update.mock.callCount(), 0);
+  });
+
+  it("hides the profile from everyone but its owner", async () => {
+    mock.method(userService, "find", ok(leaving));
+    mock.method(socialService, "blocked", async () => []);
+
+    const visitor = await call("GET", `/users/${owner}`, strangerToken);
+    const self = await call("GET", `/users/${owner}`, ownerToken);
+    assert.deepEqual([visitor.status, self.status], [404, 200]);
+  });
+
+  it("hides their posts while the deletion is pending", async () => {
+    mock.method(userService, "deactivated", async () => [ownerId]);
+    mock.method(socialService, "blocked", async () => []);
+    mock.method(postService, "find", ok(post));
+    const list = mock.method(postService, "list", ok([]));
+
+    const single = await call("GET", `/posts/${resource}`);
+    assert.equal(single.status, 404);
+
+    await call("GET", "/posts/list/feed?page=0&limit=10", strangerToken);
+    assert.deepEqual(list.mock.calls[0].arguments[2], [ownerId]);
+  });
+
+  it("only purges with the key, files first", async () => {
+    const expired = {
+      id: ownerId,
+      pfp: "face.png",
+      posts: [
+        { content: [{ type: "image", data: { url: "shot.png" } }] },
+        { content: { type: "clip", data: { image: "thumb.png" } } },
+        { content: [{ type: "textonly", data: null }] },
+      ],
+    };
+    mock.method(userService, "expired", ok([expired]));
+    const remove = mock.method(files, "deleteFile", async () => ({
+      error: null,
+    }));
+    const destroy = mock.method(userService, "delete", async () => true);
+
+    const denied = await call("POST", "/service/purge");
+    assert.equal(denied.status, 401);
+    assert.equal(destroy.mock.callCount(), 0);
+
+    const res = await fetch(url + "/service/purge", {
+      method: "POST",
+      headers: { "x-purge-key": "test-purge-key" },
+    });
+    const { data } = await res.json();
+    assert.deepEqual(data, { purged: 1, failed: 0 });
+
+    const removed = remove.mock.calls.map((c) => c.arguments.join("/"));
+    assert.deepEqual(removed.sort(), [
+      "face.png/pfp",
+      "shot.png/images",
+      "thumb.png/images",
+    ]);
+    assert.deepEqual(destroy.mock.calls[0].arguments, [ownerId]);
   });
 });
 
