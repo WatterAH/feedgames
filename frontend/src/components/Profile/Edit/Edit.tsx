@@ -1,20 +1,16 @@
 import React, { useState } from "react";
-import FormField from "../../ui/FormField";
-import ImageInput from "./ImageInput";
+import Sheet from "@/components/Layout/Sheet";
+import SheetHeader from "@/components/Layout/SheetHeader";
+import Field from "./Field";
+import Avatar from "./Avatar";
+import Themes from "./Themes";
+import { toast } from "sonner";
 import { handleImageChange } from "@/lib/utils";
 import { AppDispatch, RootState } from "@/store/store";
 import { useDispatch, useSelector } from "react-redux";
 import { useSynced } from "@/hooks/useSynced";
 import { updateUser } from "@/store/userSlice";
 import { defaultUser } from "@/interfaces/User";
-import ThemeInput from "./ThemeInput";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Check, X } from "lucide-react";
 
 interface Props {
   open: boolean;
@@ -29,15 +25,15 @@ const Edit: React.FC<Props> = ({ open, setOpen }) => {
   const [picture, setPicture] = useSynced(src);
   const [name, setName] = useSynced(data.name);
   const [image, setImage] = useState<File | null>(null);
-  const [email, setEmail] = useSynced(data.email);
-  const [bio, setBio] = useSynced(data.bio);
+  const [bio, setBio] = useSynced(data.bio ?? "");
   const [theme, setTheme] = useSynced(data.theme);
   const [username, setUsername] = useSynced(data.username);
 
   const dispatch: AppDispatch = useDispatch();
 
-  const handleSubmit = (e: React.MouseEvent<HTMLButtonElement>) => {
-    e.preventDefault();
+  const handleSubmit = () => {
+    if (!username.trim()) return toast.error("Tu usuario no puede ir vacío");
+
     setOpen(false);
     dispatch(updateUser(data.id, { name, username, bio, theme }, image));
   };
@@ -48,46 +44,46 @@ const Edit: React.FC<Props> = ({ open, setOpen }) => {
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent showCloseButton={false}>
-        <DialogHeader className="border-b flex items-center py-1 px-3 w-full">
-          <div className="flex w-full text-(--text) items-center justify-between">
-            <button
-              onClick={() => setOpen(false)}
-              className="rounded-full hover:bg-(--hover) p-2 transition-all duration-500"
-            >
-              <X />
-            </button>
-            <DialogTitle>Editar perfil</DialogTitle>
-            <button
-              onClick={handleSubmit}
-              className="rounded-full hover:bg-(--hover) p-2 transition-all duration-500"
-            >
-              <Check />
-            </button>
-          </div>
-        </DialogHeader>
-        <div className="w-full px-3 pb-6 flex flex-col items-center gap-y-3">
-          <div className="flex items-center justify-around w-full">
-            <ImageInput
-              handleImage={(e) => handleImageChange(e, handleImage)}
-              picture={picture}
-            />
-            <ThemeInput theme={theme} setTheme={setTheme} />
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full">
-            <FormField label="Nombre" value={name} onChange={setName} />
-            <FormField
+    <Sheet open={open} setOpen={setOpen} title="Editar perfil">
+      <div className="flex flex-col min-w-0 min-h-0 h-full text-(--text)">
+        <SheetHeader title="Editar perfil" onCancel={() => setOpen(false)}>
+          <button
+            onClick={handleSubmit}
+            className="h-9 px-5 rounded-full text-sm font-semibold bg-(--text) text-(--foreground) active:scale-90 transition-all duration-300"
+          >
+            Listo
+          </button>
+        </SheetHeader>
+
+        <div className="flex-1 min-h-0 overflow-y-auto p-4">
+          <div className="flex flex-col rounded-2xl border border-(--border) divide-y divide-(--border) [&>*]:p-4">
+            <div className="flex items-center gap-x-4">
+              <Field label="Nombre" value={name} onChange={setName} />
+              <Avatar
+                picture={picture}
+                onChange={(e) => handleImageChange(e, handleImage)}
+              />
+            </div>
+            <Field
               label="Usuario"
               value={username}
               onChange={setUsername}
+              prefix="@"
             />
+            <Field
+              label="Bio"
+              value={bio}
+              onChange={setBio}
+              maxLength={150}
+              multiline
+            />
+            <div className="overflow-hidden">
+              <Themes current={theme} onChange={setTheme} />
+            </div>
           </div>
-          <FormField label="Bio" value={bio} onChange={setBio} />
-          <FormField label="Correo" value={email ?? ""} onChange={setEmail} />
         </div>
-      </DialogContent>
-    </Dialog>
+      </div>
+    </Sheet>
   );
 };
 

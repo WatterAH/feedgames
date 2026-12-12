@@ -4,6 +4,7 @@ import Preview from "./layout/Preview";
 import Attachments from "./layout/Attachments";
 import Content from "@/components/Post/Content";
 import AutoHeight from "@/components/ui/AutoHeight";
+import SheetHeader from "@/components/Layout/SheetHeader";
 import ProfilePicture from "@/components/Profile/ProfilePicture";
 import { User } from "@/interfaces/User";
 import { ContentObject, PostInterface } from "@/interfaces/Post";
@@ -76,16 +77,9 @@ const Composer: React.FC<Props> = ({
       onKeyDown={handleKeyDown}
       className="flex flex-col min-h-0 h-full text-(--text)"
     >
-      <header className="flex items-center justify-between gap-x-2 px-4 py-3 border-b border-(--border)">
-        <button
-          onClick={onCancel}
-          className="w-24 text-left text-[15px] transition-all duration-300 active:scale-90"
-        >
-          Cancelar
-        </button>
-        <h2 className="text-[15px] font-bold truncate">{title}</h2>
-        <div className="flex justify-end w-24">{publish("md:hidden")}</div>
-      </header>
+      <SheetHeader title={title} onCancel={onCancel}>
+        {publish("md:hidden")}
+      </SheetHeader>
 
       <div className="flex-1 min-h-0 md:max-h-[60dvh] overflow-y-auto px-4 pt-4">
         <AutoHeight>

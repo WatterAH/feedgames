@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import Sheet from "../New/Sheet";
+import Sheet from "@/components/Layout/Sheet";
 import Composer from "../New/Composer";
 import postRouter from "@/routes/post";
 import { toast } from "sonner";

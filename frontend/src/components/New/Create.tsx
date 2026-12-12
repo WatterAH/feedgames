@@ -7,7 +7,7 @@ import { ContentObject } from "@/interfaces/Post";
 import { AppDispatch, RootState } from "@/store/store";
 import { useDispatch, useSelector } from "react-redux";
 import { addPost } from "@/store/feedSlice";
-import Sheet from "./Sheet";
+import Sheet from "@/components/Layout/Sheet";
 import { Plus } from "lucide-react";
 import { fetchUser } from "@/store/userSlice";
 
