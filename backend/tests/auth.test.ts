@@ -271,6 +271,20 @@ describe("posts", () => {
     assert.equal(self.data[0].isLiked, false);
   });
 
+  it("shows the parent of each reply unless its author is hidden", async () => {
+    const parent = { ...post, user_id: strangerId };
+    const reply = { ...post, parent };
+    mock.method(postService, "from", ok([reply]));
+    const path = `/posts/list/user?page=0&limit=10&request_id=${owner}&filter=replies`;
+
+    const shown = await call("GET", path, ownerToken);
+    assert.equal(shown.data[0].parent.id, resource);
+
+    mock.method(socialService, "hidden", async () => [strangerId]);
+    const hidden = await call("GET", path, ownerToken);
+    assert.equal(hidden.data[0].parent, null);
+  });
+
   it("filters a profile's posts and rejects unknown filters", async () => {
     const from = mock.method(postService, "from", ok([post]));
     const path = `/posts/list/user?page=0&limit=10&request_id=${owner}`;

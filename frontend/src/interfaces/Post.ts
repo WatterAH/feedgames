@@ -59,6 +59,7 @@ export interface PostInterface {
     | { type: "poll"; data: Poll }
     | { type: "music"; data: Music }
     | { type: "textonly"; data: null };
+  parent?: PostInterface | null;
 }
 
 export type ContentInterface =

@@ -5,7 +5,7 @@ import pushService from "../service/pushService";
 import { sendError, sendSuccess } from "../libs/responseHandler";
 import { buildContent } from "../libs/content";
 import { buildReply } from "../libs/notifications";
-import { getContent, processPost } from "../libs/server";
+import { getContent, processPost, processReply } from "../libs/server";
 import files from "../libs/files";
 import alertService from "../service/alertService";
 import socialService from "../service/socialService";
@@ -91,9 +91,15 @@ class PostController {
       if (query.error) return sendError(res, query.error.message, 400);
       if (!query.data) return sendError(res, "Not found", 404);
 
+      const isReplies = type === "user" && filter === "replies";
+
       const posts = query.data
         .filter((post) => !hidden.includes(post.user_id))
-        .map((post) => processPost(post, userId));
+        .map((post) =>
+          isReplies
+            ? processReply(post, userId, hidden)
+            : processPost(post, userId),
+        );
 
       return sendSuccess(res, posts);
     } catch (error: any) {

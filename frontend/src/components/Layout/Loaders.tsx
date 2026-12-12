@@ -84,10 +84,9 @@ const PostBody = ({ shape }: { shape: PostShape }) => {
 
 export const PostLoader = ({ shape = "text" }: { shape?: PostShape }) => {
   return (
-    <div className="flex gap-3 px-4 py-3 sm:px-5 border-b border-(--border)">
+    <div className="flex gap-3 px-4 py-5 sm:px-5 border-b border-(--border)">
       <div className="flex flex-col items-center shrink-0 mt-1">
         <Loader h="h-10" w="w-10" className="shrink-0" />
-        <div className="w-0.5 h-full bg-(--border) mt-2 rounded-full" />
       </div>
 
       <div className="flex flex-col w-full gap-y-3">

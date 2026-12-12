@@ -12,6 +12,8 @@ class PostService {
   private readonly table = "posts" as const;
   private readonly query =
     "*, liked(id_user), saved(id_user), votes(id_user, option), user:users(id, username, pfp, name, followers:follows!follows_id_followed_fkey(id_follower)), responsed:posts!parentId(count), content(type, data)" as const;
+  private readonly replyQuery =
+    `${this.query}, parent:parentId(${this.query})` as const;
   private readonly mediaQuery =
     "*, liked(id_user), saved(id_user), votes(id_user, option), user:users(id, username, pfp, name, followers:follows!follows_id_followed_fkey(id_follower)), responsed:posts!parentId(count), content!inner(type, data)" as const;
 
@@ -45,17 +47,34 @@ class PostService {
   }> {
     if (filter === "clip") return this.withContent(userId, limit, page, filter);
 
-    const posts = supabase
+    if (filter === "replies") return this.repliesFrom(userId, limit, page);
+
+    const { data, error } = await supabase
       .from(this.table)
       .select(this.query)
       .eq("user_id", userId)
       .range(page * limit, page * limit + limit - 1)
-      .order("order", { ascending: false });
+      .order("order", { ascending: false })
+      .is("parentId", null);
 
-    const { data, error } =
-      filter === "replies"
-        ? await posts.not("parentId", "is", null)
-        : await posts.is("parentId", null);
+    return { data, error };
+  }
+
+  private async repliesFrom(
+    userId: string,
+    limit: number,
+    page: number,
+  ): Promise<{
+    data: PostInterface[] | null;
+    error: PostgrestError | null;
+  }> {
+    const { data, error } = await supabase
+      .from(this.table)
+      .select(this.replyQuery)
+      .eq("user_id", userId)
+      .range(page * limit, page * limit + limit - 1)
+      .order("order", { ascending: false })
+      .not("parentId", "is", null);
 
     return { data, error };
   }

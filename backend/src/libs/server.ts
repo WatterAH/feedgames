@@ -73,6 +73,20 @@ export const processPost = (post: PostInterface, userId: string) => {
   };
 };
 
+export const processReply = (
+  post: PostInterface,
+  userId: string,
+  hidden: string[],
+) => {
+  const { parent, ...reply } = post;
+  const visible = parent && !hidden.includes(parent.user_id);
+
+  return {
+    ...processPost(reply as PostInterface, userId),
+    parent: visible ? processPost(parent, userId) : null,
+  };
+};
+
 export const processUser = (
   user: User,
   requestId: string,

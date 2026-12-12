@@ -7,11 +7,9 @@ import { ContentObject } from "@/interfaces/Post";
 import { AppDispatch, RootState } from "@/store/store";
 import { useDispatch, useSelector } from "react-redux";
 import { addPost } from "@/store/feedSlice";
-import { Dialog, DialogContent, DialogTitle } from "../ui/dialog";
-import { Drawer, DrawerContent, DrawerTitle } from "../ui/drawer";
+import Sheet from "./Sheet";
 import { Plus } from "lucide-react";
 import { fetchUser } from "@/store/userSlice";
-import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 interface Props {
   open: boolean;
@@ -24,7 +22,6 @@ const Create: React.FC<Props> = ({ open, setOpen }) => {
   const [text, setText] = useState("");
   const [content, setContent] = useState<ContentObject>(null);
   const dispatch: AppDispatch = useDispatch();
-  const isDesktop = useMediaQuery("(min-width: 768px)");
 
   useEffect(() => {
     if (!user) dispatch(fetchUser(userSession.id));
@@ -56,34 +53,6 @@ const Create: React.FC<Props> = ({ open, setOpen }) => {
     });
   };
 
-  const titleClass = "text-[15px] font-bold text-(--text)";
-
-  const composer = (title: React.ReactNode) =>
-    user?.id && (
-      <Composer
-        title={title}
-        user={user}
-        text={text}
-        setText={setText}
-        content={content}
-        setContent={setContent}
-        onCancel={() => setOpen(false)}
-        onSubmit={handleSubmit}
-      />
-    );
-
-  if (!isDesktop) {
-    return (
-      <Drawer open={open} onOpenChange={setOpen}>
-        <DrawerContent className="bg-(--foreground) border-(--border) data-[vaul-drawer-direction=bottom]:max-h-[94dvh]">
-          {composer(
-            <DrawerTitle className={titleClass}>Nuevo post</DrawerTitle>,
-          )}
-        </DrawerContent>
-      </Drawer>
-    );
-  }
-
   return (
     <>
       <button
@@ -93,16 +62,20 @@ const Create: React.FC<Props> = ({ open, setOpen }) => {
       >
         <Plus size={36} className="text-(--text)" />
       </button>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent
-          showCloseButton={false}
-          className="sm:max-w-xl p-0 gap-0 overflow-hidden"
-        >
-          {composer(
-            <DialogTitle className={titleClass}>Nuevo post</DialogTitle>,
-          )}
-        </DialogContent>
-      </Dialog>
+      <Sheet open={open} setOpen={setOpen} title="Nuevo post">
+        {user?.id && (
+          <Composer
+            title="Nuevo post"
+            user={user}
+            text={text}
+            setText={setText}
+            content={content}
+            setContent={setContent}
+            onCancel={() => setOpen(false)}
+            onSubmit={handleSubmit}
+          />
+        )}
+      </Sheet>
     </>
   );
 };

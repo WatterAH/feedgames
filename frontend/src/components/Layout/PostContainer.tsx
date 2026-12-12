@@ -1,5 +1,6 @@
 import React from "react";
 import Post from "@/components/Post/Post";
+import Thread from "@/components/Post/Thread";
 import Empty from "./Empty";
 import InfiniteScroll from "react-infinite-scroll-component";
 import { PostInterface } from "@/interfaces/Post";
@@ -29,9 +30,13 @@ const PostContainer: React.FC<Props> = ({
       loader={<PostsLoader count={2} />}
       next={getPost}
     >
-      {posts.map((post) => (
-        <Post data={post} key={post.id} />
-      ))}
+      {posts.map((post) =>
+        post.parent === undefined ? (
+          <Post data={post} key={post.id} />
+        ) : (
+          <Thread data={post} key={post.id} />
+        ),
+      )}
     </InfiniteScroll>
   ) : (
     <Empty text={empty} />
