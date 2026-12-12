@@ -12,6 +12,7 @@ import Search from "../Party/Search";
 import Party from "../Party/Party";
 import InfiniteScroll from "react-infinite-scroll-component";
 import Empty from "./Empty";
+import { MessagesSquare } from "lucide-react";
 import { PartiesLoader } from "./Loaders";
 
 export default function InboxPage() {
@@ -64,7 +65,11 @@ export default function InboxPage() {
             {parties.length > 0 ? (
               parties.map((party) => <Party key={party.id} {...party} />)
             ) : (
-              <Empty text="Esto está muy vacío..." />
+              <Empty
+                icon={MessagesSquare}
+                title="Esto está muy vacío..."
+                text="Arma una party con tus amigos para planear la próxima partida."
+              />
             )}
           </InfiniteScroll>
         )}

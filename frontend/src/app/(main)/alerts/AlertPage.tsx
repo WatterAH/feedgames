@@ -12,6 +12,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useEffect } from "react";
 import { fetchAlerts } from "@/store/activity";
 import Empty from "@/components/Layout/Empty";
+import { BellRing } from "lucide-react";
 import alertRouter from "@/routes/alerts";
 
 const AlertPage = () => {
@@ -41,8 +42,16 @@ const AlertPage = () => {
   const renderContent = () => {
     if (error && alerts.length === 0) return <Error />;
     if (hasMore && alerts.length === 0) return <NotifysLoader count={12} />;
-    if (alerts.length == 0)
-      return <Empty text="Aún no tienes notificaciones" full />;
+    if (alerts.length == 0) {
+      return (
+        <Empty
+          icon={BellRing}
+          title="Todo tranquilo por aquí"
+          text="Cuando alguien te siga, te dé like o te responda, te avisamos."
+          full
+        />
+      );
+    }
     return (
       <InfiniteScroll
         key={`failed-${!!error}`}

@@ -5,6 +5,7 @@ import Result from "./Result";
 import { User } from "@/interfaces/User";
 import { PostInterface } from "@/interfaces/Post";
 import Empty from "../Layout/Empty";
+import { SearchX } from "lucide-react";
 
 interface PostsProps {
   loading: boolean;
@@ -19,7 +20,12 @@ export const RenderPosts: React.FC<PostsProps> = ({ loading, posts }) => {
   ) : posts.length != 0 ? (
     posts.map((post) => <Post data={post} key={post.id} />)
   ) : (
-    <Empty full text="Ningún resultado coincide con la busqueda" />
+    <Empty
+      icon={SearchX}
+      title="Sin resultados"
+      text="Prueba con otras palabras o busca a alguien por su usuario."
+      full
+    />
   );
 };
 

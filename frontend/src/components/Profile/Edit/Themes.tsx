@@ -34,6 +34,7 @@ const Themes: React.FC<Props> = ({ current, onChange }) => {
                 {cover && (
                   <Image
                     src={cover.image}
+                    unoptimized
                     alt=""
                     fill
                     sizes="112px"

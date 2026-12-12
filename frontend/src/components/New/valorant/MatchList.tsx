@@ -1,6 +1,7 @@
 import React from "react";
 import ValMatch from "./ValMatch";
 import Empty from "@/components/Layout/Empty";
+import { CloudOff, Crosshair } from "lucide-react";
 import { MatchesLoader } from "@/components/Layout/Loaders";
 import { Match } from "@/interfaces/Valorant";
 
@@ -15,11 +16,23 @@ const MatchList: React.FC<Props> = ({ matches, loading, error, onSelect }) => {
   if (loading) return <MatchesLoader count={5} />;
 
   if (error) {
-    return <Empty text="Riot no nos pasó tus partidas. Intenta en un rato." />;
+    return (
+      <Empty
+        icon={CloudOff}
+        title="Riot no nos pasó tus partidas"
+        text="Intenta en un rato."
+      />
+    );
   }
 
   if (matches.length === 0) {
-    return <Empty text="Aún no hay partidas. ¡Juega una y presúmela!" />;
+    return (
+      <Empty
+        icon={Crosshair}
+        title="Aún no hay partidas"
+        text="¡Juega una y presúmela!"
+      />
+    );
   }
 
   return (

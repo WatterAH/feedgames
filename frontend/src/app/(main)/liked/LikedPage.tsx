@@ -6,6 +6,7 @@ import PostContainer from "@/components/Layout/PostContainer";
 import Title from "@/components/Layout/Title";
 import { usePosts } from "@/hooks/usePosts";
 import { PostsLoader } from "@/components/Layout/Loaders";
+import { Heart } from "lucide-react";
 import { useUser } from "@/context/AuthContext";
 
 const LikedPage = () => {
@@ -18,7 +19,18 @@ const LikedPage = () => {
   const renderContent = () => {
     if (loading) return <PostsLoader count={8} />;
     if (error) return <Error />;
-    return <PostContainer posts={posts} hasMore={hasMore} getPost={getPosts} />;
+    return (
+      <PostContainer
+        posts={posts}
+        hasMore={hasMore}
+        getPost={getPosts}
+        empty={{
+          icon: Heart,
+          title: "Aún no le das like a nada",
+          text: "Los posts que te gusten van a aparecer aquí.",
+        }}
+      />
+    );
   };
 
   return (

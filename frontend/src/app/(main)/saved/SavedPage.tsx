@@ -6,6 +6,7 @@ import PostContainer from "@/components/Layout/PostContainer";
 import Title from "@/components/Layout/Title";
 import { usePosts } from "@/hooks/usePosts";
 import { PostsLoader } from "@/components/Layout/Loaders";
+import { Bookmark } from "lucide-react";
 import { useUser } from "@/context/AuthContext";
 
 const SavedPage = () => {
@@ -18,7 +19,18 @@ const SavedPage = () => {
   const renderContent = () => {
     if (loading) return <PostsLoader count={8} />;
     if (error) return <Error />;
-    return <PostContainer posts={posts} hasMore={hasMore} getPost={getPosts} />;
+    return (
+      <PostContainer
+        posts={posts}
+        hasMore={hasMore}
+        getPost={getPosts}
+        empty={{
+          icon: Bookmark,
+          title: "Nada guardado",
+          text: "Guarda posts para volver a verlos cuando quieras.",
+        }}
+      />
+    );
   };
 
   return (
