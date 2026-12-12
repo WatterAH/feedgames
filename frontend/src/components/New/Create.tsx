@@ -1,9 +1,5 @@
 import React, { useEffect, useState } from "react";
-import Header from "./layout/Header";
-import TextArea from "./TextArea";
-import Preview from "./layout/Preview";
-import Attachments from "./layout/Attachments";
-import AutoHeight from "@/components/ui/AutoHeight";
+import Composer from "./Composer";
 import { toast } from "sonner";
 import { useUser } from "@/context/AuthContext";
 import postRouter from "@/routes/post";
@@ -11,15 +7,11 @@ import { ContentObject } from "@/interfaces/Post";
 import { AppDispatch, RootState } from "@/store/store";
 import { useDispatch, useSelector } from "react-redux";
 import { addPost } from "@/store/feedSlice";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "../ui/dialog";
-import { Check, SquarePen, X } from "lucide-react";
+import { Dialog, DialogContent, DialogTitle } from "../ui/dialog";
+import { Drawer, DrawerContent, DrawerTitle } from "../ui/drawer";
+import { Plus } from "lucide-react";
 import { fetchUser } from "@/store/userSlice";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 interface Props {
   open: boolean;
@@ -32,13 +24,13 @@ const Create: React.FC<Props> = ({ open, setOpen }) => {
   const [text, setText] = useState("");
   const [content, setContent] = useState<ContentObject>(null);
   const dispatch: AppDispatch = useDispatch();
+  const isDesktop = useMediaQuery("(min-width: 768px)");
 
   useEffect(() => {
     if (!user) dispatch(fetchUser(userSession.id));
   }, [dispatch]);
 
-  const handleSubmit = (e: React.MouseEvent<HTMLButtonElement>) => {
-    e.preventDefault();
+  const handleSubmit = () => {
     if (!user?.id) return;
 
     if (!text.trim() && !content) {
@@ -64,49 +56,54 @@ const Create: React.FC<Props> = ({ open, setOpen }) => {
     });
   };
 
+  const titleClass = "text-[15px] font-bold text-(--text)";
+
+  const composer = (title: React.ReactNode) =>
+    user?.id && (
+      <Composer
+        title={title}
+        user={user}
+        text={text}
+        setText={setText}
+        content={content}
+        setContent={setContent}
+        onCancel={() => setOpen(false)}
+        onSubmit={handleSubmit}
+      />
+    );
+
+  if (!isDesktop) {
+    return (
+      <Drawer open={open} onOpenChange={setOpen}>
+        <DrawerContent className="bg-(--foreground) border-(--border) data-[vaul-drawer-direction=bottom]:max-h-[94dvh]">
+          {composer(
+            <DrawerTitle className={titleClass}>Nuevo post</DrawerTitle>,
+          )}
+        </DrawerContent>
+      </Drawer>
+    );
+  }
+
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger className="fixed p-5 bg-(--foreground) border border-(--border) shadow-md rounded-md bottom-16 right-3 lg:right-10 hidden lg:flex justify-center items-center outline-none active:scale-90 transition-all cursor-pointer">
-        <SquarePen size={36} className="text-(--text)" />
-      </DialogTrigger>
-      <DialogContent showCloseButton={false} className="sm:max-w-xl">
-        <DialogHeader className="border-b px-3 py-1">
-          <div className="flex w-full text-(--text) items-center justify-between">
-            <button
-              onClick={() => setOpen(false)}
-              className="rounded-full hover:bg-(--hover) p-2 transition-all duration-500"
-            >
-              <X />
-            </button>
-            <DialogTitle>Nueva publicación</DialogTitle>
-            <button
-              onClick={handleSubmit}
-              className="rounded-full hover:bg-(--hover) p-2 transition-all duration-500"
-            >
-              <Check />
-            </button>
-          </div>
-        </DialogHeader>
-        <div className="max-h-[80vh] px-2 md:px-5 overflow-y-auto">
-          <AutoHeight className="pb-6">
-            {user?.id && (
-              <Header username={user?.username} pfp={user?.pfp}>
-                <div>
-                  <TextArea
-                    text={text}
-                    setText={setText}
-                    setContent={setContent}
-                    placeholder={`¿Qué hay en tu mente ${user?.name}?`}
-                  />
-                  <Preview content={content} setContent={setContent} />
-                  <Attachments setContent={setContent} />
-                </div>
-              </Header>
-            )}
-          </AutoHeight>
-        </div>
-      </DialogContent>
-    </Dialog>
+    <>
+      <button
+        onClick={() => setOpen(true)}
+        aria-label="Nuevo post"
+        className="fixed p-5 bg-(--foreground) border border-(--border) shadow-md rounded-md bottom-16 right-3 lg:right-10 hidden lg:flex justify-center items-center outline-none active:scale-90 transition-all cursor-pointer"
+      >
+        <Plus size={36} className="text-(--text)" />
+      </button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent
+          showCloseButton={false}
+          className="sm:max-w-xl p-0 gap-0 overflow-hidden"
+        >
+          {composer(
+            <DialogTitle className={titleClass}>Nuevo post</DialogTitle>,
+          )}
+        </DialogContent>
+      </Dialog>
+    </>
   );
 };
 

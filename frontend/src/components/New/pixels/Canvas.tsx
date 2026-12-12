@@ -38,8 +38,8 @@ const Canvas: React.FC<Props> = ({ setContent }) => {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger className="cursor-pointer">
-        <PaletteIcon className="text-(--placeholder) h-5" />
+      <DialogTrigger aria-label="Dibujar pixel art" className="attachment">
+        <PaletteIcon className="size-5" />
       </DialogTrigger>
       <DialogContent showCloseButton={false} className="sm:max-w-lg">
         <DialogHeader className="border-b p-2">

@@ -50,8 +50,8 @@ const ClipInput: React.FC<Props> = ({ setContent }) => {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger aria-label="Agregar clip" className="cursor-pointer">
-        <Clapperboard className="text-(--placeholder) h-5" />
+      <DialogTrigger aria-label="Agregar clip" className="attachment">
+        <Clapperboard className="size-5" />
       </DialogTrigger>
       <DialogContent
         showCloseButton={false}

@@ -14,8 +14,8 @@ const ImageInput: React.FC<Props> = ({ setContent }) => {
 
   return (
     <div>
-      <label htmlFor="img">
-        <ImageIcon className="text-(--placeholder) h-5 hover:cursor-pointer" />
+      <label htmlFor="img" aria-label="Agregar imagen" className="attachment">
+        <ImageIcon className="size-5" />
       </label>
       <input
         id="img"

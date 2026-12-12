@@ -58,8 +58,8 @@ const PollInput: React.FC<Props> = ({ setContent }) => {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger aria-label="Agregar encuesta" className="cursor-pointer">
-        <ChartBarBig className="text-(--placeholder) h-5" />
+      <DialogTrigger aria-label="Agregar encuesta" className="attachment">
+        <ChartBarBig className="size-5" />
       </DialogTrigger>
       <DialogContent
         showCloseButton={false}

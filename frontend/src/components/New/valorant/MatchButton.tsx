@@ -24,7 +24,11 @@ const MatchButton: React.FC<Props> = ({ onOpen, linked }) => {
   };
 
   return linked ? (
-    <button onClick={handleClick}>
+    <button
+      onClick={handleClick}
+      aria-label="Compartir partida de Valorant"
+      className="attachment"
+    >
       <Image
         src={`https://img.icons8.com/?size=100&id=GSHWFnD9x56D&format=png&color=${iconColor}`}
         alt="val"
@@ -34,7 +38,7 @@ const MatchButton: React.FC<Props> = ({ onOpen, linked }) => {
     </button>
   ) : (
     <Tooltip>
-      <TooltipTrigger>
+      <TooltipTrigger className="attachment">
         <Image
           src={`https://img.icons8.com/?size=100&id=GSHWFnD9x56D&format=png&color=${iconColor}`}
           alt="val"

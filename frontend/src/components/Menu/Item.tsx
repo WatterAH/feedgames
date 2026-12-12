@@ -11,6 +11,7 @@ interface Props {
   currentPath: string;
   onClick: () => void;
   showBadge?: boolean;
+  boxed?: boolean;
 }
 
 const Item: React.FC<Props> = ({
@@ -19,6 +20,7 @@ const Item: React.FC<Props> = ({
   currentPath,
   onClick,
   showBadge,
+  boxed,
 }) => {
   const { user } = useUser();
   const logged = user.id !== defaultUser.id;
@@ -43,6 +45,7 @@ const Item: React.FC<Props> = ({
           className={cn(
             "duration-500 h-6 w-6 lg:h-8 lg:w-8",
             isCurrentPage ? "text-(--text)" : "text-(--menu-icon)",
+            boxed && "h-9 w-12 p-1.5 rounded-xl bg-(--hover) lg:h-10 lg:w-14",
           )}
         />
       </li>

@@ -99,6 +99,10 @@
   }
 }
 
+@utility attachment {
+  @apply flex items-center justify-center size-9 rounded-full cursor-pointer text-(--placeholder) transition-all duration-300 hover:bg-(--hover) hover:text-(--text) active:scale-90;
+}
+
 /* 4. DICCIONARIO DE TEMAS (HEXADECIMAL) */
 
 :root,

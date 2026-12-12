@@ -12,14 +12,26 @@ interface Props {
 }
 
 const Attachments: React.FC<Props> = ({ setContent }) => {
+  const inputs = [
+    <ImageInput key="image" setContent={setContent} />,
+    <Canvas key="pixels" setContent={setContent} />,
+    <ClipInput key="clip" setContent={setContent} />,
+    <MusicInput key="music" setContent={setContent} />,
+    <PollInput key="poll" setContent={setContent} />,
+    <MatchInput key="match" setContent={setContent} />,
+  ];
+
   return (
-    <div className="flex gap-x-3">
-      <ImageInput setContent={setContent} />
-      <Canvas setContent={setContent} />
-      <ClipInput setContent={setContent} />
-      <MusicInput setContent={setContent} />
-      <PollInput setContent={setContent} />
-      <MatchInput setContent={setContent} />
+    <div className="flex -ml-2 mt-1">
+      {inputs.map((input, index) => (
+        <span
+          key={input.key}
+          style={{ animationDelay: `${150 + index * 50}ms` }}
+          className="animate-in fade-in zoom-in-50 fill-mode-backwards duration-300 ease-bubble"
+        >
+          {input}
+        </span>
+      ))}
     </div>
   );
 };

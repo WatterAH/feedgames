@@ -7,6 +7,7 @@ interface Props {
   setContent?: (content: ContentObject) => void;
   pasteImages?: boolean;
   placeholder?: string;
+  autoFocus?: boolean;
 }
 
 const TextArea: React.FC<Props> = ({
@@ -15,6 +16,7 @@ const TextArea: React.FC<Props> = ({
   setContent,
   pasteImages = true,
   placeholder = "¿Qué hay en tu mente?",
+  autoFocus,
 }) => {
   const handlePaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
     const clipboardItems = e.clipboardData.items;
@@ -43,6 +45,7 @@ const TextArea: React.FC<Props> = ({
       onChange={handleTextChange}
       onPaste={pasteImages ? handlePaste : undefined}
       placeholder={placeholder}
+      autoFocus={autoFocus}
       className="placeholder-(--placeholder) outline-none w-full resize-none text-base sm:text-sm bg-transparent overflow-hidden"
       rows={1}
     />

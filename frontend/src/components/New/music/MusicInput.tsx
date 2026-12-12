@@ -63,8 +63,8 @@ const MusicInput: React.FC<Props> = ({ setContent }) => {
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger aria-label="Agregar música" className="cursor-pointer">
-        <Music4 className="text-(--placeholder) h-5" />
+      <DialogTrigger aria-label="Agregar música" className="attachment">
+        <Music4 className="size-5" />
       </DialogTrigger>
       <DialogContent
         showCloseButton={false}

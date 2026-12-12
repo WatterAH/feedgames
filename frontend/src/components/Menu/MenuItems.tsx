@@ -9,8 +9,8 @@ import {
   BellRing,
   House,
   MessageCircle,
+  Plus,
   Search,
-  SquarePen,
   User,
 } from "lucide-react";
 import { defaultUser } from "@/interfaces/User";
@@ -94,7 +94,13 @@ const MenuItems: React.FC<Props> = ({ handleOpen }) => {
         Icon={Search}
         onClick={() => openTab("/search")}
       />
-      <Item href="" currentPath={pathname} Icon={SquarePen} onClick={create} />
+      <Item
+        href=""
+        currentPath={pathname}
+        Icon={Plus}
+        onClick={create}
+        boxed
+      />
       <Item
         href="/party"
         currentPath={pathname}
