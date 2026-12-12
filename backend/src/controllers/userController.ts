@@ -6,6 +6,7 @@ import socialService from "../service/socialService";
 import pushService from "../service/pushService";
 import { User } from "../interfaces/User";
 import { processUser } from "../libs/server";
+import { syncRiotId } from "../libs/riot";
 import { Request, Response } from "express";
 import { sendError, sendSuccess } from "../libs/responseHandler";
 import { createAccessToken, validateToken } from "../libs/token";
@@ -122,6 +123,8 @@ class UserController {
       if (user.error) return sendError(res, user.error.message, 400);
       if (!user.data) return sendError(res, "Not found", 404);
       if (user.data.delete_at) return sendError(res, "Unauthorized", 401);
+
+      syncRiotId(user.data).catch(() => {});
 
       const result = processUser(user.data, userId);
 

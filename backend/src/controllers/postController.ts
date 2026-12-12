@@ -10,8 +10,11 @@ import files from "../libs/files";
 import alertService from "../service/alertService";
 import socialService from "../service/socialService";
 import userService from "../service/userService";
+import { ProfileFilter } from "../interfaces/Post";
 
 const translator = shortUUID();
+
+const filters: ProfileFilter[] = ["posts", "replies", "clip"];
 
 const externalContents: Record<string, string> = {
   valorant: "partida",
@@ -50,6 +53,7 @@ class PostController {
       const rawlimit = req.query.limit as string;
       const rawpage = req.query.page as string;
       const profileId = req.query.request_id as string;
+      const filter = (req.query.filter as ProfileFilter) || "posts";
       const userId: string = res.locals.userId;
 
       const page = parseInt(rawpage, 10);
@@ -64,11 +68,15 @@ class PostController {
           query = await postService.list(limit, page, hidden);
           break;
         case "user": {
+          if (!filters.includes(filter)) {
+            return sendError(res, "Invalid filter", 400);
+          }
+
           const author = translator.toUUID(profileId);
           const deactivated = await userService.deactivated();
           if (deactivated.includes(author)) return sendSuccess(res, []);
 
-          query = await postService.from(author, limit, page);
+          query = await postService.from(author, limit, page, filter);
           break;
         }
         case "liked":

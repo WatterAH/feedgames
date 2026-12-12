@@ -71,3 +71,5 @@ export type ContentInterface =
   | { type: "textonly"; data: null };
 
 export type ContentObject = ContentInterface | null;
+
+export type ProfileFilter = "posts" | "replies" | "clip";

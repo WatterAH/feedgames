@@ -1,5 +1,10 @@
 import { supabase } from "../middlewares/connection";
-import { PostContent, PostInterface } from "../interfaces/Post";
+import {
+  ContentTypes,
+  PostContent,
+  PostInterface,
+  ProfileFilter,
+} from "../interfaces/Post";
 import { PostgrestError } from "@supabase/supabase-js";
 import { excluded } from "../libs/blocks";
 
@@ -7,6 +12,8 @@ class PostService {
   private readonly table = "posts" as const;
   private readonly query =
     "*, liked(id_user), saved(id_user), votes(id_user, option), user:users(id, username, pfp, name, followers:follows!follows_id_followed_fkey(id_follower)), responsed:posts!parentId(count), content(type, data)" as const;
+  private readonly mediaQuery =
+    "*, liked(id_user), saved(id_user), votes(id_user, option), user:users(id, username, pfp, name, followers:follows!follows_id_followed_fkey(id_follower)), responsed:posts!parentId(count), content!inner(type, data)" as const;
 
   async list(
     limit: number,
@@ -31,14 +38,42 @@ class PostService {
     userId: string,
     limit: number,
     page: number,
+    filter: ProfileFilter = "posts",
+  ): Promise<{
+    data: PostInterface[] | null;
+    error: PostgrestError | null;
+  }> {
+    if (filter === "clip") return this.withContent(userId, limit, page, filter);
+
+    const posts = supabase
+      .from(this.table)
+      .select(this.query)
+      .eq("user_id", userId)
+      .range(page * limit, page * limit + limit - 1)
+      .order("order", { ascending: false });
+
+    const { data, error } =
+      filter === "replies"
+        ? await posts.not("parentId", "is", null)
+        : await posts.is("parentId", null);
+
+    return { data, error };
+  }
+
+  private async withContent(
+    userId: string,
+    limit: number,
+    page: number,
+    type: ContentTypes,
   ): Promise<{
     data: PostInterface[] | null;
     error: PostgrestError | null;
   }> {
     const { data, error } = await supabase
       .from(this.table)
-      .select(this.query)
+      .select(this.mediaQuery)
       .eq("user_id", userId)
+      .eq("content.type", type)
       .range(page * limit, page * limit + limit - 1)
       .order("order", { ascending: false })
       .is("parentId", null);

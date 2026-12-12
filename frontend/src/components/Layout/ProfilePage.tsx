@@ -1,23 +1,21 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Title from "@/components/Layout/Title";
 import Card from "@/components/Layout/Card";
 import Error from "@/components/Layout/Error";
-import { User } from "@/interfaces/User";
-import { usePosts } from "@/hooks/usePosts";
-import { useUser } from "@/context/AuthContext";
-import PostContainer from "./PostContainer";
 import ProfileHeader from "@/components/Profile/ProfileHeader";
-import { PostsLoader } from "./Loaders";
+import Sections from "@/components/Profile/Sections";
+import Filtered from "@/components/Profile/Filtered";
+import { User } from "@/interfaces/User";
+import { ProfileFilter } from "@/interfaces/Post";
 
 interface Props extends User {
   error?: boolean;
 }
 
 const ProfilePage: React.FC<Props> = ({ error, ...data }) => {
-  const { user } = useUser();
-  const posts = usePosts(data.id, "user", user.id);
+  const [section, setSection] = useState<ProfileFilter>("posts");
 
   return (
     <>
@@ -29,15 +27,8 @@ const ProfilePage: React.FC<Props> = ({ error, ...data }) => {
         ) : (
           <>
             <ProfileHeader data={data} />
-            {posts.loading ? (
-              <PostsLoader count={8} />
-            ) : (
-              <PostContainer
-                posts={posts.posts}
-                getPost={posts.getPosts}
-                hasMore={posts.hasMore}
-              />
-            )}
+            <Sections current={section} onChange={setSection} />
+            <Filtered key={section} profileId={data.id} filter={section} />
           </>
         )}
       </div>

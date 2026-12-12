@@ -270,6 +270,20 @@ describe("posts", () => {
     const self = await call("GET", path, ownerToken);
     assert.equal(self.data[0].isLiked, false);
   });
+
+  it("filters a profile's posts and rejects unknown filters", async () => {
+    const from = mock.method(postService, "from", ok([post]));
+    const path = `/posts/list/user?page=0&limit=10&request_id=${owner}`;
+
+    await call("GET", path, strangerToken);
+    await call("GET", `${path}&filter=clip`, strangerToken);
+    const invalid = await call("GET", `${path}&filter=likes`, strangerToken);
+
+    assert.equal(from.mock.calls[0].arguments[3], "posts");
+    assert.equal(from.mock.calls[1].arguments[3], "clip");
+    assert.equal(invalid.status, 400);
+    assert.equal(from.mock.callCount(), 2);
+  });
 });
 
 describe("malformed requests", () => {
@@ -1473,5 +1487,45 @@ describe("sockets", () => {
     await member.emit(`42["leave_party"]`);
     await member.emit(`42["join_party",{"partyId":"!!"}]`);
     assert.equal(await isInRoom("!!"), false);
+  });
+});
+
+describe("riot id", () => {
+  const riotId = { puuid: "puuid", gameName: "Picafresa", tagLine: "wtsam" };
+  const linked = { ...user, riotId };
+
+  it("updates the Riot ID when it changed in Riot", async () => {
+    mock.method(userService, "find", ok(linked));
+    const update = mock.method(userService, "update", ok(linked));
+    mock.method(ValService.prototype, "account", async () => ({
+      puuid: "puuid",
+      gameName: "Sam",
+      tagLine: "mx1",
+    }));
+
+    const res = await call("POST", `/users/refresh/${ownerToken}`);
+    await new Promise((resolve) => setImmediate(resolve));
+
+    assert.equal(res.status, 200);
+    assert.deepEqual(update.mock.calls[0].arguments, [
+      ownerId,
+      { riotId: { puuid: "puuid", gameName: "Sam", tagLine: "mx1" } },
+    ]);
+  });
+
+  it("leaves it alone when Riot fails or nothing changed", async () => {
+    mock.method(userService, "find", ok(linked));
+    const update = mock.method(userService, "update", ok(linked));
+    const account = mock.method(ValService.prototype, "account", async () => {
+      return null;
+    });
+
+    await call("POST", `/users/refresh/${ownerToken}`);
+    account.mock.mockImplementation(async () => riotId);
+    await call("POST", `/users/refresh/${ownerToken}`);
+    await new Promise((resolve) => setImmediate(resolve));
+
+    assert.equal(account.mock.callCount(), 2);
+    assert.equal(update.mock.callCount(), 0);
   });
 });

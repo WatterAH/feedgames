@@ -1,4 +1,5 @@
 import { format, intervalToDuration } from "date-fns";
+import { es } from "date-fns/locale";
 
 export const getExpirationDate = () => {
   const currentDate = new Date();
@@ -68,4 +69,8 @@ export const clock = (totalSeconds: number) => {
   const seconds = Math.floor(totalSeconds % 60);
 
   return `${minutes}:${String(seconds).padStart(2, "0")}`;
+};
+
+export const joined = (date: string) => {
+  return format(new Date(date), "MMMM 'de' yyyy", { locale: es });
 };

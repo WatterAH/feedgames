@@ -45,6 +45,7 @@ const Theme: React.FC<Props> = ({ image, video }) => {
           media="(prefers-reduced-motion: no-preference)"
         />
       </video>
+      <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/35 to-black/10" />
     </div>
   );
 };

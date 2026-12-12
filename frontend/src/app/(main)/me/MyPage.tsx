@@ -1,11 +1,14 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Error from "@/components/Layout/Error";
 import ProfileHeader from "@/components/Profile/ProfileHeader";
 import PostContainer from "@/components/Layout/PostContainer";
 import Title from "@/components/Layout/Title";
 import Card from "@/components/Layout/Card";
+import Sections from "@/components/Profile/Sections";
+import Filtered from "@/components/Profile/Filtered";
+import { ProfileFilter } from "@/interfaces/Post";
 import { useUser } from "@/context/AuthContext";
 import { fetchPosts, fetchUser, fetchUserSuccess } from "@/store/userSlice";
 import { ProfileLoader } from "@/components/Layout/Loaders";
@@ -19,6 +22,7 @@ const MyPage = () => {
     (state: RootState) => state.user,
   );
   const dispatch: AppDispatch = useDispatch();
+  const [section, setSection] = useState<ProfileFilter>("posts");
 
   useEffect(() => {
     if (userSession.id === defaultUser.id) return;
@@ -41,6 +45,12 @@ const MyPage = () => {
   };
 
   const renderContent = () => {
+    if (section !== "posts") {
+      return (
+        <Filtered key={section} profileId={userSession.id} filter={section} />
+      );
+    }
+
     if (errorPosts && posts.length === 0) return <Error />;
     if (hasMore && posts.length === 0) return <ProfileLoader />;
     return (
@@ -59,6 +69,7 @@ const MyPage = () => {
       <Card />
       <div className="w-full max-w-2xl pb-28 md:pb-14 md:mt-[11vh] lg:pb-0 z-10">
         {user && <ProfileHeader data={user} />}
+        <Sections current={section} onChange={setSection} />
         {renderContent()}
       </div>
     </>

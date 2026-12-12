@@ -10,12 +10,14 @@ interface Props {
   getPost: () => void;
   hasMore: boolean;
   failed?: boolean;
+  empty?: string;
 }
 
 const PostContainer: React.FC<Props> = ({
   posts,
   hasMore,
   failed = false,
+  empty = "Parece que no hay posts...",
   getPost,
 }) => {
   return posts.length != 0 ? (
@@ -32,7 +34,7 @@ const PostContainer: React.FC<Props> = ({
       ))}
     </InfiniteScroll>
   ) : (
-    <Empty text="Parece que no hay posts..." />
+    <Empty text={empty} />
   );
 };
 

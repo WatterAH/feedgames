@@ -1,5 +1,5 @@
 import request from "@/lib/request";
-import { ContentObject, PostInterface } from "@/interfaces/Post";
+import { ContentObject, PostInterface, ProfileFilter } from "@/interfaces/Post";
 const URL = process.env.NEXT_PUBLIC_SERVER_HOST;
 
 class PostRouter {
@@ -11,9 +11,10 @@ class PostRouter {
     page: number,
     limit: number,
     targetId?: string,
+    filter: ProfileFilter = "posts",
   ): Promise<PostInterface[]> {
     return request.get(
-      `${this.url}/list/${type}?request_id=${userId}&page=${page}&limit=${limit}&target_id=${targetId}`,
+      `${this.url}/list/${type}?request_id=${userId}&page=${page}&limit=${limit}&target_id=${targetId}&filter=${filter}`,
     );
   }
 

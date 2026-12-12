@@ -1,10 +1,15 @@
-import { PostInterface } from "@/interfaces/Post";
+import { PostInterface, ProfileFilter } from "@/interfaces/Post";
 import { useCallback, useEffect, useState } from "react";
 import postRouter from "@/routes/post";
 
 type Type = "user" | "liked" | "saved";
 
-export const usePosts = (userId: string, type: Type, requestId?: string) => {
+export const usePosts = (
+  userId: string,
+  type: Type,
+  requestId?: string,
+  filter?: ProfileFilter,
+) => {
   const [page, setPage] = useState(0);
   const [posts, setPosts] = useState<PostInterface[]>([]);
   const [loading, setLoading] = useState(false);
@@ -15,7 +20,14 @@ export const usePosts = (userId: string, type: Type, requestId?: string) => {
     if (!userId || !hasMore) return;
     try {
       if (page == 0) setLoading(true);
-      const data = await postRouter.list(type, userId, page, 10, requestId);
+      const data = await postRouter.list(
+        type,
+        userId,
+        page,
+        10,
+        requestId,
+        filter,
+      );
       if (data.length > 0) {
         setPosts((prevPosts) => [...prevPosts, ...data]);
         setPage((prev) => prev + 1);
@@ -27,7 +39,7 @@ export const usePosts = (userId: string, type: Type, requestId?: string) => {
     } finally {
       setLoading(false);
     }
-  }, [userId, page, hasMore, type, requestId]);
+  }, [userId, page, hasMore, type, requestId, filter]);
 
   useEffect(() => {
     if (page == 0) getPosts();

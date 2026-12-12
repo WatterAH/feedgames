@@ -1,5 +1,5 @@
 import { isShareable, processMatch } from "../libs/valorant";
-import { MatchShowCase, Region } from "../interfaces/Valorant";
+import { MatchShowCase, Player, Region } from "../interfaces/Valorant";
 
 const regions: Region[] = ["ap", "br", "eu", "kr", "latam", "na"];
 
@@ -65,6 +65,23 @@ class ValService {
 
       const riotId = await res.json();
       return riotId;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  async account(puuid: string): Promise<Player | null> {
+    try {
+      const url = `${this.americasUrl}/riot/account/v1/accounts/by-puuid/${puuid}`;
+      const res = await fetch(url, {
+        headers: {
+          "X-Riot-Token": this.apiKey,
+        },
+      });
+
+      if (!res.ok) return null;
+
+      return await res.json();
     } catch (error) {
       return null;
     }

@@ -44,3 +44,5 @@ export interface PostInterface {
   isCommented: boolean;
   [key: string]: any;
 }
+
+export type ProfileFilter = "posts" | "replies" | "clip";
