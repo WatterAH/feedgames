@@ -22,6 +22,21 @@ export const themes = {
   zelda: { name: "Zelda ToTK", classes: coverClasses },
   killjoy: { name: "Killjoy", classes: coverClasses },
   jett: { name: "Jett", classes: coverClasses },
+  omen: { name: "Omen", classes: coverClasses },
+  sage: { name: "Guardian Angel Sage", classes: coverClasses },
+  neon: { name: "Neon", classes: coverClasses },
+  chamber: { name: "Chamber", classes: coverClasses },
+  jinx: { name: "Neon Jinx", classes: coverClasses },
+  ahri: { name: "K/DA Ahri", classes: coverClasses },
+  "northern-light": { name: "Northern Light", classes: coverClasses },
+  "hollow-knight": { name: "Hollow Knight", classes: coverClasses },
+  "elden-ring": { name: "Elden Ring", classes: coverClasses },
+  "night-city": { name: "Night City", classes: coverClasses },
+  "fortnite-storm": { name: "Fortnite Storm", classes: coverClasses },
+  "fortnite-heroes": { name: "Fortnite Heroes", classes: coverClasses },
+  "skull-trooper": { name: "Skull Trooper", classes: coverClasses },
+  "fortnite-llama": { name: "Llama", classes: coverClasses },
+  "galaxy-scout": { name: "Galaxy Scout", classes: coverClasses },
 };
 
 export type Theme = keyof typeof themes;
