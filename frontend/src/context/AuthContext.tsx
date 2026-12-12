@@ -1,5 +1,6 @@
 import React, { ReactNode, createContext, useContext, useState } from "react";
 import { User, defaultUser } from "../interfaces/User";
+import { welcomeKey } from "@/constants/storage";
 
 interface UserContextProps {
   user: User;
@@ -23,6 +24,8 @@ export const UserProvider: React.FC<PropsComponent> = ({ children }) => {
   const [user, setUser] = useState<User>(defaultUser);
 
   const login = (userData: User) => {
+    if (userData.id !== defaultUser.id) localStorage.setItem(welcomeKey, "1");
+
     setUser(userData);
   };
 

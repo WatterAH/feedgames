@@ -206,3 +206,116 @@
   --loader: #3a4b5c !important;
   --placeholder: #8b9cb3 !important;
 }
+
+/* 5. SPLASH */
+
+@layer base {
+  html.splash-lock {
+    overflow-y: hidden !important;
+  }
+}
+
+@keyframes splash-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-48px) scale(0.6) rotate(-12deg);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(6px) scale(1.08) rotate(3deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes splash-float {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes splash-glow {
+  0%,
+  100% {
+    opacity: 0.06;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 0.14;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes splash-name {
+  from {
+    opacity: 0;
+    letter-spacing: 1em;
+  }
+  to {
+    opacity: 1;
+    letter-spacing: 0.35em;
+  }
+}
+
+@keyframes splash-pixel {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes splash-exit {
+  to {
+    opacity: 0;
+    transform: scale(1.2);
+    filter: blur(8px);
+  }
+}
+
+@keyframes splash-fade {
+  to {
+    opacity: 0;
+  }
+}
+
+.splash-letter {
+  animation: splash-drop 550ms var(--ease-bubble) backwards;
+}
+
+.splash-float {
+  animation: splash-float 2.4s ease-in-out 700ms infinite;
+}
+
+.splash-glow {
+  filter: blur(40px);
+  animation: splash-glow 2.4s ease-in-out infinite;
+}
+
+.splash-name {
+  animation: splash-name 600ms ease-out 250ms backwards;
+}
+
+.splash-pixel {
+  animation: splash-pixel 0.85s ease-in-out infinite backwards;
+}
+
+.splash-exit {
+  animation: splash-exit 380ms ease-in forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash * {
+    animation: none !important;
+  }
+
+  .splash-exit {
+    animation: splash-fade 200ms ease-out forwards;
+  }
+}
