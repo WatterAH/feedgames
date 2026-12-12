@@ -4,25 +4,29 @@ import type { Metadata } from "next";
 import "react-photo-view/dist/react-photo-view.css";
 import { Pacifico, Raleway, Montserrat, Inter } from "next/font/google";
 import { getValorantAssets } from "@/lib/assets";
+import { SITE_URL } from "@/constants/server";
+
+const description =
+  "Comparte tus mejores jugadas, tus partidas de Valorant y tus clips con una comunidad que vive los videojuegos.";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "Feedgames",
-  description: "Share your passion for gaming.",
+  description,
   keywords:
     "gaming, community, feed, social, stats, valorant, esports, gamers, leaderboard, passion, share, follow, content creators, gameplay, interaction, statistics, gaming community, videojuegos, comunidad, feed, social, estadísticas, valorant, esports, gamers, clasificaciones, pasión, compartir, seguir, creadores de contenido, jugabilidad, interacción, estadísticas de juegos, comunidad gamer",
 
   openGraph: {
-    title: "Feedgames, share your passion for gaming.",
-    description:
-      "FeedGames es el centro definitivo para jugadores apasionados. Comparte tus mejores jugadas, analiza las estadísticas de tus partidos y conéctate con una comunidad que vive y respira videojuegos. ¡Lleva tu experiencia de juego al siguiente nivel!",
-    url: "https://feedgames.vercel.app",
+    title: "Feedgames: comparte tu pasión por los videojuegos",
+    description,
+    url: "/",
     siteName: "Feedgames",
     images: [
       {
-        url: "https://feedgames.vercel.app/icon.png",
+        url: "/opengraph-image.png",
         width: 1200,
         height: 630,
-        alt: "FeedGames - para gamers",
+        alt: "Feedgames, la red social para gamers",
       },
     ],
     locale: "es_MX",
@@ -30,9 +34,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Feedgames, share your passion for gaming.",
-    description: "Comparte tu pasión por los juegos",
-    images: ["https://feedgames.vercel.app/opengraph-image.png"],
+    title: "Feedgames: comparte tu pasión por los videojuegos",
+    description,
+    images: ["/opengraph-image.png"],
   },
 };
 
@@ -69,7 +73,7 @@ export default async function RootLayout({
   const assets = await getValorantAssets();
 
   return (
-    <html lang="en" className="" translate="no">
+    <html lang="es" className="" translate="no">
       <body
         id="body"
         className={`${pacifico.variable} ${raleway.variable} ${montserrat.variable} ${inter.variable} antialiased duration-500 bg-(--foreground) md:bg-(--background)`}

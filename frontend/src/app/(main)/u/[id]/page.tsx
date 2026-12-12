@@ -16,7 +16,7 @@ export async function generateMetadata({
     const user = await userRouter.find(id, "");
     const imgId = user?.pfp;
     const src = imgId
-      ? `${process.env.NEXT_PUBLIC_IMAGES}/${imgId}`
+      ? `${process.env.NEXT_PUBLIC_IMAGES}${imgId}`
       : `${SITE_URL}/default.png`;
 
     let text = "";
@@ -38,6 +38,9 @@ export async function generateMetadata({
       openGraph: {
         title: text,
         description: description,
+        url: `/u/${id}`,
+        siteName: "Feedgames",
+        locale: "es_MX",
         type: "profile",
         images: [src],
       },

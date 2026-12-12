@@ -3,6 +3,7 @@ import { defaultPost } from "@/interfaces/Post";
 import PostPage from "@/components/Layout/PostPage";
 import postRouter from "@/routes/post";
 import { Metadata } from "next";
+import { getPreview, getSummary } from "@/lib/preview";
 
 export async function generateMetadata({
   params,
@@ -13,26 +14,31 @@ export async function generateMetadata({
 
   try {
     const post = await postRouter.find(id, "");
+    const { name, username } = post.user;
 
-    let text = "";
-    if (post.text.length > 0) {
-      text = post.text.split("\n")[0];
-    } else {
-      text = `${post.user.name} en Feedgames`;
-    }
+    const title = `${name.trim()} (@${username}) en Feedgames`;
+    const description = getSummary(post);
+    const image = (await getPreview(post)) ?? "/opengraph-image.png";
+    const url = `/p/${id}`;
 
     return {
-      title: text,
-      description: text,
+      title,
+      description,
+      alternates: { canonical: url },
       openGraph: {
-        title: text,
-        description: text,
+        title,
+        description,
+        url,
+        siteName: "Feedgames",
+        locale: "es_MX",
         type: "article",
+        images: [image],
       },
       twitter: {
-        title: text,
-        description: text,
+        title,
+        description,
         card: "summary_large_image",
+        images: [image],
       },
     };
   } catch (error) {
