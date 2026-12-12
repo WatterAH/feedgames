@@ -1,10 +1,14 @@
 import { cn } from "@/lib/utils";
 import { Ellipsis } from "lucide-react";
 
-const Loader = ({ h, w }: { h: string; w: string }) => {
-  return (
-    <div className={cn("bg-(--loader) rounded-full animate-pulse", h, w)}></div>
-  );
+interface LoaderProps {
+  h: string;
+  w: string;
+  className?: string;
+}
+
+const Loader = ({ h, w, className }: LoaderProps) => {
+  return <div className={cn("skeleton rounded-full", h, w, className)} />;
 };
 
 export const NotifyLoader = () => {
@@ -24,16 +28,85 @@ export const NotifyLoader = () => {
   );
 };
 
-export const PostLoader = () => {
+type PostShape = "text" | "image" | "music" | "poll";
+
+const shapes: PostShape[] = ["text", "image", "music", "text", "poll"];
+
+const TextLines = ({ widths }: { widths: string[] }) => {
   return (
-    <div className="flex flex-row gap-x-2 w-full border-b border-(--border) p-2 sm:px-5 py-4">
-      <Loader h="h-10" w="w-11" />
-      <div className="flex flex-col gap-y-1 w-full">
-        <Loader h="h-2" w="w-20" />
-        <div className="mt-3 flex flex-col gap-y-2">
-          <Loader h="h-2" w="w-3/4" />
-          <Loader h="h-2" w="w-1/2" />
-          <Loader h="h-2" w="w-1/4" />
+    <div className="flex flex-col gap-y-2">
+      {widths.map((width, index) => (
+        <Loader key={index} h="h-2.5" w={width} />
+      ))}
+    </div>
+  );
+};
+
+const PostBody = ({ shape }: { shape: PostShape }) => {
+  if (shape === "text") return <TextLines widths={["w-11/12", "w-3/4"]} />;
+
+  if (shape === "image") {
+    return (
+      <>
+        <TextLines widths={["w-2/3"]} />
+        <Loader h="h-64 sm:h-80" w="w-full" className="rounded-md" />
+      </>
+    );
+  }
+
+  if (shape === "music") {
+    return (
+      <>
+        <TextLines widths={["w-1/2"]} />
+        <div className="flex items-center gap-x-3 p-2 rounded-xl border border-(--border)">
+          <Loader h="h-12" w="w-12" className="rounded-lg shrink-0" />
+          <div className="flex flex-col gap-y-2 w-full">
+            <Loader h="h-2.5" w="w-2/3" />
+            <Loader h="h-2" w="w-1/3" />
+          </div>
+          <Loader h="h-9" w="w-9" className="shrink-0" />
+        </div>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <TextLines widths={["w-3/5"]} />
+      <div className="flex flex-col gap-y-2">
+        <Loader h="h-9" w="w-full" className="rounded-xl" />
+        <Loader h="h-9" w="w-full" className="rounded-xl" />
+        <Loader h="h-9" w="w-full" className="rounded-xl" />
+      </div>
+    </>
+  );
+};
+
+export const PostLoader = ({ shape = "text" }: { shape?: PostShape }) => {
+  return (
+    <div className="flex gap-3 px-4 py-3 sm:px-5 border-b border-(--border)">
+      <div className="flex flex-col items-center shrink-0 mt-1">
+        <Loader h="h-10" w="w-10" className="shrink-0" />
+        <div className="w-0.5 h-full bg-(--border) mt-2 rounded-full" />
+      </div>
+
+      <div className="flex flex-col w-full gap-y-3">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-x-2 mt-1">
+            <Loader h="h-3" w="w-24" />
+            <Loader h="h-2" w="w-10" />
+          </div>
+          <Ellipsis size={20} className="text-(--loader) mr-2" />
+        </div>
+
+        <PostBody shape={shape} />
+
+        <div className="flex items-center justify-between mt-1">
+          <div className="flex gap-x-4">
+            <Loader h="h-5" w="w-9" />
+            <Loader h="h-5" w="w-9" />
+          </div>
+          <Loader h="h-5" w="w-9" />
         </div>
       </div>
     </div>
@@ -42,9 +115,9 @@ export const PostLoader = () => {
 
 export const PostsLoader = ({ count }: { count: number }) => {
   return (
-    <div className="flex flex-col transition-opacity duration-500 opacity-100">
+    <div className="flex flex-col">
       {Array.from({ length: count }).map((_, index) => (
-        <PostLoader key={index} />
+        <PostLoader key={index} shape={shapes[index % shapes.length]} />
       ))}
     </div>
   );
