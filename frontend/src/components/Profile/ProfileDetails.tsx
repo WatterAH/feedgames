@@ -12,7 +12,7 @@ interface Props {
 }
 
 const ProfileDetails: React.FC<Props> = ({ classes, data }) => {
-  const { pfp, bio, id } = data;
+  const { pfp, bio, id, username, isBlocked } = data;
 
   return (
     <div className="absolute z-20 flex flex-col gap-y-4 w-full p-4 pt-16 md:pt-4">
@@ -22,7 +22,7 @@ const ProfileDetails: React.FC<Props> = ({ classes, data }) => {
           <Names data={data} {...classes} />
         </div>
         <div>
-          <Options userId={data.id} />
+          <Options userId={id} username={username} isBlocked={isBlocked} />
         </div>
       </div>
       <p className={`${classes.detailsClass} text-sm font-inter`}>{bio}</p>

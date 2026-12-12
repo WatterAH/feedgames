@@ -12,6 +12,7 @@ export const defaultUser: User = {
   followed: 0,
   followers: 0,
   follow: false,
+  isBlocked: false,
   riotId: {
     puuid: "",
     gameName: "",
@@ -40,6 +41,7 @@ export interface User {
   password: string;
   email: string;
   follow: boolean;
+  isBlocked: boolean;
   riotId: {
     puuid: string | undefined;
     gameName: string;

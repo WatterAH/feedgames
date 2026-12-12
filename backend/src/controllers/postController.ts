@@ -8,6 +8,7 @@ import { buildReply } from "../libs/notifications";
 import { getContent, processPost } from "../libs/server";
 import files from "../libs/files";
 import alertService from "../service/alertService";
+import socialService from "../service/socialService";
 
 const translator = shortUUID();
 
@@ -48,11 +49,13 @@ class PostController {
       const page = parseInt(rawpage, 10);
       const limit = parseInt(rawlimit, 10);
 
+      const hidden = await socialService.blocked(userId);
+
       let query;
 
       switch (type) {
         case "feed":
-          query = await postService.list(limit, page);
+          query = await postService.list(limit, page, hidden);
           break;
         case "user": {
           const author = translator.toUUID(profileId);
@@ -90,7 +93,9 @@ class PostController {
       const limit = parseInt(rawlimit, 10);
       const page = parseInt(rawpage, 10);
 
-      const query = await postService.replies(parentId, limit, page);
+      const hidden = await socialService.blocked(userId);
+
+      const query = await postService.replies(parentId, limit, page, hidden);
       if (query.error) return sendError(res, query.error.message, 400);
       if (!query.data) return sendError(res, "Not found", 404);
 
@@ -110,6 +115,15 @@ class PostController {
       parentId = parentId ? translator.toUUID(parentId) : null;
       rawContent = JSON.parse(rawContent);
 
+      const parent = parentId ? await postService.find(parentId) : null;
+      if (parent?.error) return sendError(res, parent.error.message, 400);
+      if (parent && !parent.data) return sendError(res, "Not found", 404);
+
+      const author = parent?.data?.user_id;
+      if (author && (await socialService.isBlocked(user_id, [author]))) {
+        return sendError(res, "No puedes responder a esta cuenta", 403);
+      }
+
       const content = await buildContent(rawContent, image, user_id);
       if (!content) {
         const name = externalContents[rawContent.type];
@@ -125,22 +139,15 @@ class PostController {
         return sendError(res, "No se pudo subir el contenido", 400);
       }
 
-      if (parentId) {
-        const parent = await postService.find(parentId);
-        if (parent.error) return sendError(res, parent.error.message, 400);
-        if (!parent.data) return sendError(res, "Not found", 404);
+      if (author && author !== user_id) {
+        const alert = await alertService.create({
+          post_id: post.data.id,
+          actor_id: user_id,
+          type: "reply",
+          receiver_id: author,
+        });
 
-        if (parent.data.user_id !== user_id) {
-          const receiver = parent.data.user_id;
-          const alert = await alertService.create({
-            post_id: post.data.id,
-            actor_id: user_id,
-            type: "reply",
-            receiver_id: receiver,
-          });
-
-          if (alert.data) pushService.send([receiver], buildReply(alert.data));
-        }
+        if (alert.data) pushService.send([author], buildReply(alert.data));
       }
 
       post.data.content = [content];

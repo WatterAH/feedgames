@@ -2,6 +2,7 @@ import files from "../libs/files";
 import shortUUID from "short-uuid";
 import bcryptjs from "bcryptjs";
 import userService from "../service/userService";
+import socialService from "../service/socialService";
 import { User } from "../interfaces/User";
 import { processUser } from "../libs/server";
 import { Request, Response } from "express";
@@ -18,11 +19,13 @@ class UserController {
 
       const profileId = translator.toUUID(id);
 
+      const blocked = await socialService.blocked(userId);
+
       const query = await userService.find(profileId, "id");
       if (query.error) return sendError(res, query.error.message, 400);
       if (!query.data) return sendError(res, "Not found", 404);
 
-      const result = processUser(query.data, userId);
+      const result = processUser(query.data, userId, blocked);
       return sendSuccess(res, result);
     } catch (error: any) {
       return sendError(res, error.message, 500);

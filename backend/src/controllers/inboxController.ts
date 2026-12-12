@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import shortUUID from "short-uuid";
 import inboxService from "../service/inboxService";
+import socialService from "../service/socialService";
 import pushService from "../service/pushService";
 import { sendError, sendSuccess } from "../libs/responseHandler";
 import { buildMessage } from "../libs/notifications";
@@ -62,6 +63,10 @@ class InboxController {
       }
 
       const guestsIds = users.map((u: string) => translator.toUUID(u));
+
+      if (await socialService.isBlocked(ownerId, guestsIds)) {
+        return sendError(res, "No puedes invitar a una de estas cuentas", 403);
+      }
 
       const members = Array.from(new Set([...guestsIds, ownerId]));
 

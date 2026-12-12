@@ -1,6 +1,8 @@
 import {
   Bell,
+  Ban,
   Bookmark,
+  Flag,
   Heart,
   MessageCircle,
   PenSquareIcon,
@@ -51,6 +53,18 @@ export const alerts = {
     details:
       "¡Tu voto puede cambiarlo todo! Pero sin cuenta no cuenta. Únete a FeedGames, elige tu opción y mira qué dicen los demás.",
     Icon: Vote,
+  },
+  cantReport: {
+    to: "reportar contenido",
+    details:
+      "¿Viste algo que no debería estar aquí? Gracias por avisar. Inicia sesión en FeedGames para mandarnos tu reporte y lo revisamos.",
+    Icon: Flag,
+  },
+  cantBlock: {
+    to: "bloquear cuentas",
+    details:
+      "¿Alguien te está arruinando la partida? Inicia sesión en FeedGames para bloquearlo y dejar de ver lo que publica.",
+    Icon: Ban,
   },
   cantInbox: {
     to: "revisar tu bandeja de entrada",

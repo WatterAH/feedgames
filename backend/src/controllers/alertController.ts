@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import alertService from "../service/alertService";
 import { sendError, sendSuccess } from "../libs/responseHandler";
 import { processAlert } from "../libs/server";
+import socialService from "../service/socialService";
 
 class AlertController {
   async getAlerts(req: Request, res: Response) {
@@ -13,7 +14,9 @@ class AlertController {
       const page = parseInt(rawpage, 10);
       const limit = parseInt(rawlimit, 10);
 
-      const alerts = await alertService.list(userId, limit, page);
+      const hidden = await socialService.blocked(userId);
+
+      const alerts = await alertService.list(userId, limit, page, hidden);
       if (alerts.error) return sendError(res, alerts.error.message, 400);
       if (!alerts.data) return sendError(res, "Not found", 404);
 

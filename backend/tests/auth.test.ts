@@ -138,6 +138,9 @@ describe("session", () => {
     ["POST", "/social/vote"],
     ["POST", "/social/follow"],
     ["DELETE", "/social/unFollow"],
+    ["POST", "/social/block"],
+    ["DELETE", "/social/unBlock"],
+    ["POST", "/social/report"],
     ["GET", "/val/auth"],
     ["DELETE", `/val/unlink/${owner}`],
     ["GET", "/val/list"],
@@ -337,6 +340,7 @@ describe("alerts and social", () => {
 
   it("likes as the session user and alerts the real author", async () => {
     mock.method(postService, "find", ok(post));
+    mock.method(socialService, "isBlocked", async () => false);
     mock.method(socialService, "uninteract", async () => true);
     const interact = mock.method(socialService, "interact", async () => true);
     const create = mock.method(alertService, "create", ok(alert));
@@ -352,6 +356,7 @@ describe("alerts and social", () => {
   });
 
   it("follows as the session user", async () => {
+    mock.method(socialService, "isBlocked", async () => false);
     mock.method(socialService, "unfollow", async () => true);
     const follow = mock.method(socialService, "follow", async () => true);
     mock.method(alertService, "create", ok(alert));
@@ -359,6 +364,97 @@ describe("alerts and social", () => {
     const body = { followerId: owner, followedId: resource };
     await call("POST", "/social/follow", strangerToken, body);
     assert.deepEqual(follow.mock.calls[0].arguments, [strangerId, resourceId]);
+  });
+});
+
+describe("blocks and reports", () => {
+  it("hides blocked authors from the feed of who blocked them", async () => {
+    mock.method(socialService, "blocked", async () => [ownerId]);
+    const list = mock.method(postService, "list", ok([]));
+
+    await call("GET", "/posts/list/feed?page=0&limit=10", strangerToken);
+    assert.deepEqual(list.mock.calls[0].arguments, [10, 0, [ownerId]]);
+  });
+
+  it("blocks as the session user and drops follows both ways", async () => {
+    const block = mock.method(socialService, "block", async () => true);
+    const unfollow = mock.method(socialService, "unfollow", async () => true);
+
+    const body = { userId: owner };
+    const res = await call("POST", "/social/block", strangerToken, body);
+    assert.equal(res.status, 200);
+    assert.deepEqual(block.mock.calls[0].arguments, [strangerId, ownerId]);
+
+    const pairs = unfollow.mock.calls.map((c) => c.arguments);
+    assert.deepEqual(pairs, [
+      [strangerId, ownerId],
+      [ownerId, strangerId],
+    ]);
+  });
+
+  it("does not let you block yourself", async () => {
+    const block = mock.method(socialService, "block", async () => true);
+
+    const body = { userId: owner };
+    const res = await call("POST", "/social/block", ownerToken, body);
+    assert.equal(res.status, 400);
+    assert.equal(block.mock.callCount(), 0);
+  });
+
+  it("stops follows, likes, replies and parties across a block", async () => {
+    mock.method(socialService, "isBlocked", async () => true);
+    mock.method(postService, "find", ok(post));
+    const follow = mock.method(socialService, "follow", async () => true);
+    const like = mock.method(socialService, "interact", async () => true);
+    const create = mock.method(postService, "create", ok(post));
+    const party = mock.method(inboxService, "create", ok(null));
+
+    const reply = new FormData();
+    reply.append("text", "gg");
+    reply.append("parentId", resource);
+    reply.append("content", "null");
+
+    const statuses = await Promise.all([
+      call("POST", "/social/follow", strangerToken, { followedId: owner }),
+      call("POST", "/social/interact/liked", strangerToken, {
+        postId: resource,
+      }),
+      call("POST", "/posts", strangerToken, reply),
+      call("POST", "/parties/create", strangerToken, { users: [owner] }),
+    ]);
+
+    const codes = statuses.map((res) => res.status);
+    assert.deepEqual(codes, [403, 403, 403, 403]);
+    assert.equal(follow.mock.callCount(), 0);
+    assert.equal(like.mock.callCount(), 0);
+    assert.equal(create.mock.callCount(), 0);
+    assert.equal(party.mock.callCount(), 0);
+  });
+
+  it("reports the real author of a post, not the one in the body", async () => {
+    mock.method(postService, "find", ok(post));
+    const report = mock.method(socialService, "report", async () => true);
+
+    const body = { postId: resource, userId: stranger, reason: "spam" };
+    const res = await call("POST", "/social/report", strangerToken, body);
+    assert.equal(res.status, 200);
+    assert.deepEqual(report.mock.calls[0].arguments[0], {
+      reporter_id: strangerId,
+      user_id: ownerId,
+      post_id: resourceId,
+      reason: "spam",
+    });
+  });
+
+  it("rejects unknown reasons and self reports", async () => {
+    const report = mock.method(socialService, "report", async () => true);
+
+    const reason = { userId: owner, reason: "boring" };
+    const self = { userId: owner, reason: "spam" };
+    const bad = await call("POST", "/social/report", strangerToken, reason);
+    const own = await call("POST", "/social/report", ownerToken, self);
+    assert.deepEqual([bad.status, own.status], [400, 400]);
+    assert.equal(report.mock.callCount(), 0);
   });
 });
 
@@ -1087,6 +1183,7 @@ describe("push", () => {
     mockPosts();
     mock.method(postService, "find", ok(post));
     mock.method(alertService, "create", ok(reply));
+    mock.method(socialService, "isBlocked", async () => false);
     mock.method(socialService, "uninteract", async () => true);
     mock.method(socialService, "interact", async () => true);
     mock.method(socialService, "unfollow", async () => true);

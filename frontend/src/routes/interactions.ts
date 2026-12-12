@@ -1,6 +1,7 @@
 import request from "@/lib/request";
 import { Interaction } from "@/interfaces/Post";
 import { Poll } from "@/interfaces/Poll";
+import { Report } from "@/interfaces/Report";
 
 const URL = process.env.NEXT_PUBLIC_SERVER_HOST;
 
@@ -28,6 +29,18 @@ class InteractionRouter {
 
   async unfollow(followerId: string, followedId: string) {
     request.delete(`${this.url}/unFollow`, { followerId, followedId });
+  }
+
+  block(userId: string): Promise<boolean> {
+    return request.post(`${this.url}/block`, JSON.stringify({ userId }));
+  }
+
+  unblock(userId: string): Promise<boolean> {
+    return request.delete(`${this.url}/unBlock`, { userId });
+  }
+
+  report(report: Report): Promise<boolean> {
+    return request.post(`${this.url}/report`, JSON.stringify(report));
   }
 }
 

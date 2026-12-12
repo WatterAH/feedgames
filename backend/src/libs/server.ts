@@ -73,13 +73,18 @@ export const processPost = (post: PostInterface, userId: string) => {
   };
 };
 
-export const processUser = (user: User, requestId: string) => {
+export const processUser = (
+  user: User,
+  requestId: string,
+  blocked: string[] = [],
+) => {
   const { id, followers, followed, password, email, ...rest } = user;
   const isOwner = id === requestId;
 
   return {
     id: translator.fromUUID(id),
     email: isOwner ? email : undefined,
+    isBlocked: blocked.includes(id),
     follow: followers.some((u: any) => u.id_follower == requestId),
     followers: followers.length,
     followed: followed?.[0]?.count || 0,

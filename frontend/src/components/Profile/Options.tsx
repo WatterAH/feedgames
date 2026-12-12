@@ -1,5 +1,7 @@
-import React from "react";
+import React, { useState } from "react";
 import Image from "next/image";
+import Report from "../Report/Report";
+import Confirm from "../Block/Confirm";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,21 +15,50 @@ import { unsubscribe } from "@/lib/push";
 import { toast } from "sonner";
 import { BProgress } from "@bprogress/core";
 import { useUser } from "@/context/AuthContext";
+import { useAuthReminder } from "@/context/AuthReminderProvider";
+import { useBlock } from "@/hooks/useBlock";
+import { defaultUser } from "@/interfaces/User";
 import { useRouter } from "next/navigation";
 import { useCookies } from "react-cookie";
 import { getExpirationDate } from "@/lib/date";
-import { LogOut, Share, UserRoundCog } from "lucide-react";
+import {
+  Ban,
+  Flag,
+  LogOut,
+  Share,
+  UserRoundCheck,
+  UserRoundCog,
+} from "lucide-react";
 import valRouter from "@/routes/valorant";
 
 interface Props {
   userId: string;
+  username: string;
+  isBlocked: boolean;
 }
 
-const Options: React.FC<Props> = ({ userId }) => {
+const Options: React.FC<Props> = ({ userId, username, isBlocked }) => {
   const { user, login, logout } = useUser();
+  const { triggerAlert } = useAuthReminder();
+  const { unblock } = useBlock();
   const router = useRouter();
-  const sameUser = user.id === userId;
   const [_c, setCookie, removeCookie] = useCookies();
+  const [reporting, setReporting] = useState(false);
+  const [blocking, setBlocking] = useState(false);
+  const sameUser = user.id === userId;
+
+  const handleReport = () => {
+    if (user.id === defaultUser.id) return triggerAlert("cantReport");
+
+    setReporting(true);
+  };
+
+  const handleBlock = () => {
+    if (isBlocked) return unblock(userId, username);
+    if (user.id === defaultUser.id) return triggerAlert("cantBlock");
+
+    setBlocking(true);
+  };
 
   async function exitHadler() {
     await unsubscribe();
@@ -68,56 +99,82 @@ const Options: React.FC<Props> = ({ userId }) => {
   }
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger className="inline-flex w-full justify-center gap-x-1.5 rounded-full p-2 text-threads hover:bg-(--hover) transition-all duration-300 cursor-pointer active:scale-90 focus:outline-hidden focus:ring-0 focus-visible:outline-none">
-        <UserRoundCog size={24} className="text-(--text)" />
-      </DropdownMenuTrigger>
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger className="inline-flex w-full justify-center gap-x-1.5 rounded-full p-2 text-threads hover:bg-(--hover) transition-all duration-300 cursor-pointer active:scale-90 focus:outline-hidden focus:ring-0 focus-visible:outline-none">
+          <UserRoundCog size={24} className="text-(--text)" />
+        </DropdownMenuTrigger>
 
-      <DropdownMenuContent align="end">
-        <DropdownMenuGroup>
-          <DropdownMenuItem onClick={() => share("u", userId)}>
-            Compartir perfil
-            <Share />
-          </DropdownMenuItem>
-        </DropdownMenuGroup>
-
-        {sameUser && (
+        <DropdownMenuContent align="end">
           <DropdownMenuGroup>
-            <DropdownMenuSeparator />
-            {user.riotId ? (
-              <DropdownMenuItem onClick={unlink}>
-                Desvincular cuenta
-                <Image
-                  src="/riot.webp"
-                  alt="riot-games"
-                  width={20}
-                  height={20}
-                />
-              </DropdownMenuItem>
-            ) : (
-              <DropdownMenuItem onClick={link}>
-                Riot Games
-                <Image
-                  src="/riot.webp"
-                  alt="riot-games"
-                  width={20}
-                  height={20}
-                />
-              </DropdownMenuItem>
-            )}
-          </DropdownMenuGroup>
-        )}
-        {sameUser && (
-          <DropdownMenuGroup>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={exitHadler} className="text-red-400">
-              Cerrar sesión
-              <LogOut />
+            <DropdownMenuItem onClick={() => share("u", userId)}>
+              Compartir perfil
+              <Share />
             </DropdownMenuItem>
           </DropdownMenuGroup>
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
+
+          {sameUser && (
+            <DropdownMenuGroup>
+              <DropdownMenuSeparator />
+              {user.riotId ? (
+                <DropdownMenuItem onClick={unlink}>
+                  Desvincular cuenta
+                  <Image
+                    src="/riot.webp"
+                    alt="riot-games"
+                    width={20}
+                    height={20}
+                  />
+                </DropdownMenuItem>
+              ) : (
+                <DropdownMenuItem onClick={link}>
+                  Riot Games
+                  <Image
+                    src="/riot.webp"
+                    alt="riot-games"
+                    width={20}
+                    height={20}
+                  />
+                </DropdownMenuItem>
+              )}
+            </DropdownMenuGroup>
+          )}
+          {!sameUser && (
+            <DropdownMenuGroup>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={handleReport}>
+                Reportar
+                <Flag />
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                className={isBlocked ? "" : "text-red-400"}
+                onClick={handleBlock}
+              >
+                {isBlocked ? "Desbloquear" : "Bloquear"}
+                {isBlocked ? <UserRoundCheck /> : <Ban />}
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
+          )}
+          {sameUser && (
+            <DropdownMenuGroup>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={exitHadler} className="text-red-400">
+                Cerrar sesión
+                <LogOut />
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <Report open={reporting} setOpen={setReporting} target={{ userId }} />
+      <Confirm
+        open={blocking}
+        setOpen={setBlocking}
+        userId={userId}
+        username={username}
+      />
+    </>
   );
 };
 

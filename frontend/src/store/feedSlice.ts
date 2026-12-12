@@ -4,6 +4,8 @@ import { AppDispatch, RootState } from "./store";
 import postRouter from "@/routes/post";
 import { toast } from "sonner";
 import {
+  HIDE_AUTHOR,
+  HideAuthorAction,
   deletePost,
   REMOVE_POST,
   RemovePostAction,
@@ -66,6 +68,11 @@ const feedSlice = createSlice({
     );
     builder.addCase(REMOVE_POST, (state, action: RemovePostAction) => {
       state.posts = state.posts.filter((post) => post.id !== action.payload);
+    });
+    builder.addCase(HIDE_AUTHOR, (state, action: HideAuthorAction) => {
+      state.posts = state.posts.filter(
+        (post) => post.user_id !== action.payload,
+      );
     });
     builder.addCase(RESET_ALL, (state) => {
       state.posts = [];

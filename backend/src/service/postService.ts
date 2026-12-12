@@ -1,6 +1,7 @@
 import { supabase } from "../middlewares/connection";
 import { PostContent, PostInterface } from "../interfaces/Post";
 import { PostgrestError } from "@supabase/supabase-js";
+import { excluded } from "../libs/blocks";
 
 class PostService {
   private readonly table = "posts" as const;
@@ -10,6 +11,7 @@ class PostService {
   async list(
     limit: number,
     page: number,
+    hidden: string[],
   ): Promise<{
     data: PostInterface[] | null;
     error: PostgrestError | null;
@@ -17,6 +19,7 @@ class PostService {
     const { data, error } = await supabase
       .from(this.table)
       .select(this.query)
+      .not("user_id", "in", excluded(hidden))
       .range(page * limit, page * limit + limit - 1)
       .order("order", { ascending: false })
       .is("parentId", null);
@@ -68,10 +71,12 @@ class PostService {
 
   async top(
     limit: number,
+    hidden: string[],
   ): Promise<{ data: PostInterface[] | null; error: PostgrestError | null }> {
     const { data, error } = await supabase
       .rpc("get_top_liked_posts")
       .select(this.query)
+      .not("user_id", "in", excluded(hidden))
       .limit(limit);
 
     return { data, error };
@@ -91,10 +96,12 @@ class PostService {
 
   async search(
     query: string,
+    hidden: string[],
   ): Promise<{ data: PostInterface[] | null; error: PostgrestError | null }> {
     const { data, error } = await supabase
       .from("posts")
       .select(this.query)
+      .not("user_id", "in", excluded(hidden))
       .ilike("text", `%${query}%`);
 
     return { data, error };
@@ -104,6 +111,7 @@ class PostService {
     parent: string,
     limit: number,
     page: number,
+    hidden: string[],
   ): Promise<{
     data: PostInterface[] | null;
     error: PostgrestError | null;
@@ -111,6 +119,7 @@ class PostService {
     const { data, error } = await supabase
       .from("posts")
       .select(this.query)
+      .not("user_id", "in", excluded(hidden))
       .eq("parentId", parent)
       .range(page * limit, page * limit + limit - 1)
       .order("order", { ascending: false });

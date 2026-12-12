@@ -4,6 +4,7 @@ export const ADD_POST = "ADD_POST";
 export const RESET_ALL = "RESET_ALL";
 export const UPDATE_POST = "UPDATE_POST";
 export const READ_PARTY = "READ_PARTY";
+export const HIDE_AUTHOR = "HIDE_AUTHOR";
 
 type InteractionType = "like" | "save" | "unlike" | "unsave";
 
@@ -31,6 +32,16 @@ export interface RemovePostAction {
 export const deletePost = (postId: string) => ({
   type: REMOVE_POST,
   payload: postId,
+});
+
+export interface HideAuthorAction {
+  type: typeof HIDE_AUTHOR;
+  payload: string;
+}
+
+export const hideAuthor = (userId: string) => ({
+  type: HIDE_AUTHOR,
+  payload: userId,
 });
 
 export const resetAll = () => ({

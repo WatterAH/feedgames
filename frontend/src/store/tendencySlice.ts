@@ -2,6 +2,8 @@ import { PostInterface } from "@/interfaces/Post";
 import { createSlice } from "@reduxjs/toolkit";
 import { AppDispatch } from "./store";
 import {
+  HIDE_AUTHOR,
+  HideAuthorAction,
   REMOVE_POST,
   RemovePostAction,
   RESET_ALL,
@@ -49,10 +51,15 @@ const tendencySlice = createSlice({
         const { postId, type } = action.payload;
         const post = state.posts.find((post) => post.id === postId);
         if (post) updatePostInteraction(post, type);
-      }
+      },
     );
     builder.addCase(REMOVE_POST, (state, action: RemovePostAction) => {
       state.posts = state.posts.filter((post) => post.id !== action.payload);
+    });
+    builder.addCase(HIDE_AUTHOR, (state, action: HideAuthorAction) => {
+      state.posts = state.posts.filter(
+        (post) => post.user_id !== action.payload,
+      );
     });
     builder.addCase(RESET_ALL, (state) => {
       state.posts = [];

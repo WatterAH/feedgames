@@ -1,6 +1,7 @@
 import { PostgrestError } from "@supabase/supabase-js";
 import { Alert } from "../interfaces/Alert";
 import { supabase } from "../middlewares/connection";
+import { excluded } from "../libs/blocks";
 
 class AlertService {
   private readonly table = "alerts" as const;
@@ -11,11 +12,13 @@ class AlertService {
     userId: string,
     limit: number,
     page: number,
+    hidden: string[],
   ): Promise<{ data: Alert[] | null; error: PostgrestError | null }> {
     const { data, error } = await supabase
       .from(this.table)
       .select(this.query)
       .eq("receiver_id", userId)
+      .not("actor_id", "in", excluded(hidden))
       .order("created_at", { ascending: false })
       .range(page * limit, page * limit + limit - 1);
 

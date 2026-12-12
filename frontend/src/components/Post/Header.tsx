@@ -40,6 +40,7 @@ const Header: React.FC<Props> = ({ data }) => {
           {edited && <p className="text-(--placeholder) text-xs">Editado</p>}
           <Options
             userId={user_id}
+            username={username}
             postId={id}
             editCallback={() => setEditing(true)}
           />
