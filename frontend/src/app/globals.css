@@ -328,6 +328,7 @@
 }
 
 .splash-name {
+  letter-spacing: 0.35em;
   animation: splash-name 600ms ease-out 250ms backwards;
 }
 
